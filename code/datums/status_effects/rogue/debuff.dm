@@ -1451,6 +1451,12 @@
 	desc = "The Ten have taken notice. I should not linger here!"
 	icon_state = "muscles"
 
+/datum/status_effect/debuff/weapon_binded
+	id = "wep_bind_debuff"
+	duration = 5 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/weapon_bind_debuff
+
 /datum/status_effect/debuff/overt_punishment
 	id = "overtpunish"
 	alert_type = /atom/movable/screen/alert/status_effect/overt_punishment
@@ -1607,3 +1613,13 @@
 		linked_alert.desc = highest_loss ? "I feel weakened by the drain." : initial(linked_alert.desc)
 
 #undef STAT_DRAIN_CYCLES_PER_RANK
+
+/datum/status_effect/debuff/weapon_binded/on_apply()
+	. = ..()
+	owner.stamina_add(10)
+
+/atom/movable/screen/alert/status_effect/debuff/weapon_bind_debuff
+	name = "Weapon Binded"
+	desc = "Our weapons binded! That conniving sod knew right where I was aiming! I can't benefit from a weapon bind!"
+	icon = 'icons/mob/combat_debuffs.dmi'
+	icon_state = "weapon_bind_debuff"

@@ -182,7 +182,9 @@
 	/// Cooldown before it's possible to dodge again
 	COOLDOWN_DECLARE(last_dodge)
 	/// Amount of time added to the cooldown before the mob can dodge again
-	var/dodgetime = 1.2 SECONDS
+	var/dodgetime = 0
+	var/max_dodge = MAX_DODGE_CEIL
+	var/parrydelay = 12
 	/// Sanity boolean. Prevents you from dodging multiple times during a single loop. Not sure if this is actually needed but I aint touching it
 	var/dodge_sanity = FALSE
 
@@ -268,3 +270,11 @@
 	var/chastity_content_enabled = FALSE
 	/// Remember privacy while disconnected, without checking a client on every reaction.
 	var/chastity_quiet_enabled = FALSE
+
+	/// Toggle delay for Specials, or really anything else that you don't want input spam to instantly cycle through.
+	var/toggle_delay = 1 SECONDS
+	/// Toggle timer for Specials, or really anything else that you don't want input spam to instantly cycle through.
+	var/toggle_timer
+
+	/// Whether we are in a swingdelay, used to check for disrupted swingdelays.
+	var/swing_state = FALSE

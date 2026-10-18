@@ -113,6 +113,8 @@
 	var/list/candidates = get_hearers_in_view(DEFAULT_MESSAGE_RANGE, src, RECURSIVE_CONTENTS_CLIENT_MOBS)
 	if(trait)	
 		for(var/mob/living/carbon/human/H in candidates)
+			if(!show_self && H == src)
+				candidates -= H
 			if(HAS_TRAIT(H, trait))
 				candidates -= H
 	else

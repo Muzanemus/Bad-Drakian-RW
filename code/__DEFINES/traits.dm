@@ -38,6 +38,8 @@
 #define TRAIT_DECEIVING_MEEKNESS "Deceiving Meekness"
 #define TRAIT_CRITICAL_RESISTANCE "Critical Resistance"
 #define TRAIT_TINY "Tiny"
+
+#define TRAIT_CRIT_THRESHOLD "NPC Respect Crit Threshold"
 #define TRAIT_JOURNEYS_END "Journey's End"
 /// Source-scoped pressure from an intact rescue cocoon; never changes wound data.
 #define TRAIT_SILK_COMPRESSION "silk_compression"

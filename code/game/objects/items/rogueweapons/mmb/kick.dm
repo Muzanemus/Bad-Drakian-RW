@@ -38,16 +38,14 @@
 		sleep(kick_intent.swingdelay)
 		if(QDELETED(src) || QDELETED(M) || QDELETED(kick_intent) || tackle_pin_sequence != pin_sequence)
 			return FALSE
-		if(M.has_status_effect(/datum/status_effect/buff/clash) && ishuman(M))
-			var/mob/living/carbon/human/HT = M
-			HT.bad_guard(span_warning("The kick throws my stance off!"))
 		if(!M.Adjacent(src))
 			return FALSE
 		if(src.incapacitated())
 			return FALSE
 		if(M.checkmiss(src))
 			return FALSE
-		if(M.checkdefense(kick_intent, src))
+		SEND_SIGNAL(M, COMSIG_MOB_KICKED)
+		if(M.checkdefense(mmb_intent, src))
 			return FALSE
 		if(ishuman(M))
 			var/mob/living/carbon/human/H = M
