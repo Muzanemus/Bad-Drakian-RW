@@ -17,7 +17,10 @@
 		return
 
 	var/obj/item/rogueweapon/W = user.get_active_held_item()
-	if(istype(W, /obj/item/rogueweapon) && W.special)
+	if(!W && ishuman(user))
+		var/mob/living/carbon/human/H = user
+		H.try_unarmed_special(target)
+	else if(istype(W, /obj/item/rogueweapon) && W.special)
 		var/skillreq = W.associated_skill
 		if(W.special.custom_skill)
 			skillreq = W.special.custom_skill

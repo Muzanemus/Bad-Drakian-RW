@@ -112,6 +112,7 @@
 	AddComponent(/datum/component/personal_crafting)
 	AddComponent(/datum/component/footstep, footstep_type, 1, 2)
 	GLOB.human_list += src
+	unarmed_special = new /datum/special_intent/upper_cut()
 	update_tongue_noise_verbs()
 	update_keen_ears_verb()
 

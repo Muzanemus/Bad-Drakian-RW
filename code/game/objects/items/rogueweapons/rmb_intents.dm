@@ -149,16 +149,27 @@
 		return
 
 	var/obj/item/rogueweapon/W = user.get_active_held_item()
-	if(istype(W, /obj/item/rogueweapon) && W.special)
-		var/skillreq = W.associated_skill
-		if(W.special.custom_skill)
-			skillreq = W.special.custom_skill
-		if(user.get_skill_level(skillreq) < SKILL_LEVEL_JOURNEYMAN)
-			to_chat(user, span_info("I'm not knowledgeable enough in the arts of this weapon to use this."))
-			return
-		if(W.special.check_range(user, target))
-			if(W.special.apply_cost(user))
-				W.special.deploy(user, W, target)
+	if(!W && ishuman(user))
+		var/mob/living/carbon/human/H = user
+		H.try_unarmed_special(target)
+		return
+	if(!istype(W) || !W.special)
+		return
+	var/skillreq = W.special.custom_skill || W.associated_skill
+	if(user.get_skill_level(skillreq) < SKILL_LEVEL_JOURNEYMAN)
+		to_chat(user, span_info("I'm not knowledgeable enough in the arts of this weapon to use this."))
+		return
+	if(W.special.check_range(user, target) && W.special.apply_cost(user))
+		W.special.deploy(user, W, target)
+
+/mob/living/carbon/human/proc/try_unarmed_special(atom/target)
+	if(!unarmed_special || get_active_held_item())
+		return
+	if(get_skill_level(/datum/skill/combat/unarmed) < SKILL_LEVEL_JOURNEYMAN)
+		to_chat(src, span_info("I'm not skilled enough in unarmed combat to use this."))
+		return
+	if(unarmed_special.check_range(src, target) && unarmed_special.apply_cost(src))
+		unarmed_special.deploy(src, src, target)
 
 /datum/rmb_intent/swift
 	name = "swift"

@@ -1025,7 +1025,6 @@ SPECIALS START HERE
 	var/start_pixel_z = howner.pixel_z
 	animate(howner, pixel_z = start_pixel_z - 4, time = 3)
 	animate(pixel_z = start_pixel_z, time = 3)
-	dam = initial(dam)
 	playsound(howner, 'sound/combat/ground_smash_start.ogg', 100, TRUE)
 
 /datum/special_intent/upper_cut/apply_hit(turf/T)
@@ -1039,9 +1038,10 @@ SPECIALS START HERE
 	animate(pixel_z = start_pixel_z, transform = turn(start_transform, pick(-12, 0, 12)), time = 2)
 	animate(transform = start_transform, time = 0)
 
-	for(var/mob/living/L in get_hearers_in_view(0, T))
+	for(var/mob/living/L in T)
 		if(L != howner)
-		
+			var/hit_damage = dam
+
 			var/throwtarget = get_edge_target_turf(howner, get_dir(howner, get_step_away(L, howner)))
 			var/throwdist = 1
 			var/target_zone = BODY_ZONE_CHEST
@@ -1049,11 +1049,15 @@ SPECIALS START HERE
 			if(L.has_status_effect(/datum/status_effect/debuff/exposed) || L.has_status_effect(/datum/status_effect/debuff/vulnerable)) // big damage and a knockdown if they exposed / vuln.
 				L.Knockdown(KD_dur)
 				throwdist = rand(2,4)
-				dam = 200 // big damage
+				hit_damage = 200 // big damage
 				target_zone = BODY_ZONE_HEAD
 				playsound(howner, 'sound/combat/tf2crit.ogg', 100, TRUE)
 
-			apply_generic_weapon_damage(L, dam, "blunt", target_zone, bclass = BCLASS_BLUNT, no_pen = TRUE)
+			var/armor = L.run_armor_check(target_zone, "blunt", damage = hit_damage, armor_penetration = PEN_NONE)
+			if(L.apply_damage(hit_damage, BRUTE, target_zone, armor) && ishuman(L))
+				var/mob/living/carbon/human/victim = L
+				var/obj/item/bodypart/limb = victim.get_bodypart(target_zone)
+				limb?.bodypart_attacked_by(BCLASS_BLUNT, hit_damage, howner, armor = armor, crit_message = TRUE)
 			L.safe_throw_at(throwtarget, throwdist, 1, howner, force = MOVE_FORCE_EXTREMELY_STRONG) // small pushback and 50 damage on non exposed
 			
 			playsound(howner, 'sound/combat/hits/punch/punch_hard (2).ogg', 100, TRUE)
