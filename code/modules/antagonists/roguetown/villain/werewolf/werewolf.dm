@@ -258,7 +258,7 @@
 	attack_verb = list("claws", "mauls", "eviscerates")
 	animname = "chop"
 	hitsound = "genslash"
-	penfactor = 50
+	penfactor = PEN_MEDIUM
 	miss_text = "slashes the air!"
 	miss_sound = "bluntwooshlarge"
 	item_d_type = "slash"
@@ -268,7 +268,6 @@
 	desc = "A powerful smash of lycan muscle that knocks back and slows the target at 10 Strength or higher. Knockback ranges from 1 to 4 tiles, scaling up to 14 Strength. Prone targets halve the knockback distance. A partial charge limits knockback to 1 tile. The same target can only be knocked back once every 5 seconds."
 	icon_state = "insmash"
 	chargetime = 1
-	penfactor = 60
 
 /obj/item/rogueweapon/werewolf_claw
 	name = "Verevolf Claw"
