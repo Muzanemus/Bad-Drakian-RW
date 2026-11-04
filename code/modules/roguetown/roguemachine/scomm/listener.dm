@@ -98,9 +98,7 @@
 	if(!ishuman(speaker))
 		return
 	var/mob/living/carbon/human/H = speaker
-	var/usedcolor = H.voice_color
-	if(H.voicecolor_override)
-		usedcolor = H.voicecolor_override
+	var/usedcolor = H.get_voice_color()
 	if(!raw_message)
 		return
 	if(length(raw_message) > 100)

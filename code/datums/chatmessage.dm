@@ -109,15 +109,16 @@
 	// Calculate target color if not already present
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
-		if(H.voice_color && (target.chat_color != H.voice_color))
-			target.chat_color = "#[H.voice_color]"
+		var/voice_color = H.get_voice_color()
+		if(voice_color && target.chat_color != "#[voice_color]")
+			target.chat_color = "#[voice_color]"
 			target.chat_color_darkened = target.chat_color
 			target.chat_color_name = target.name
 	if(!target.chat_color)
 		target.chat_color = colorize_string(target.name)
 		target.chat_color_darkened = colorize_string(target.name, 0.85, 0.85)
 		target.chat_color_name = target.name
-	if(target.voicecolor_override)
+	if(!ishuman(target) && target.voicecolor_override)
 		target.chat_color = "#[target.voicecolor_override]"
 		target.chat_color_darkened = target.chat_color
 

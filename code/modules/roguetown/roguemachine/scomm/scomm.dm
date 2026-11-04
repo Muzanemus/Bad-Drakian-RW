@@ -331,9 +331,7 @@
 		to_chat(speaker, span_warning("The SCOM's rats are still recovering. Wait [time_remaining] more second[time_remaining != 1 ? "s" : ""]."))
 		return
 	var/mob/living/carbon/human/H = speaker
-	var/usedcolor = H.voice_color
-	if(H.voicecolor_override)
-		usedcolor = H.voicecolor_override
+	var/usedcolor = H.get_voice_color()
 	// Update last message time
 	last_message = world.time
 	// Feedback to indicate successful sending

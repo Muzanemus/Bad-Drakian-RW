@@ -72,6 +72,8 @@
 	return get_anonymous_descriptor_name(get_mob_descriptors()) || "Unknown"
 
 /mob/living/carbon/human/proc/get_anonymous_descriptor_name(list/descriptors)
+	if(HAS_TRAIT(src, TRAIT_ANONYMOUS))
+		return "Unknown"
 	// The coalescer consumes descriptors, but the preview still needs its full list.
 	var/list/remaining_descriptors = descriptors.Copy()
 	var/trait_desc = capitalize(trim(build_coalesce_description_nofluff(remaining_descriptors, src, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%")))

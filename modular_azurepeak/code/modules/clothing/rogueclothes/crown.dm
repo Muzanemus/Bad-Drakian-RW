@@ -42,9 +42,7 @@
 	visible_message(span_notice ("[user] presses their hands against their crown."))
 	var/input_text = input(user, "Enter your ducal message:", "Crown SCOM")
 	if(input_text)
-		var/usedcolor = user.voice_color
-		if(user.voicecolor_override)
-			usedcolor = user.voicecolor_override
+		var/usedcolor = user.get_voice_color()
 		user.whisper(input_text)
 		if(length(input_text) > 100)
 			input_text = "<small>[input_text]</small>"

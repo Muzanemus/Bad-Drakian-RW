@@ -360,7 +360,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/mob_color = "FFFFFF"
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
-		mob_color = H.voice_color
+		mob_color = H.get_voice_color()
 	var/chatmsg = "<font color = #[mob_color]><b>[src]</b></font> " + sign_verb + "."
 	var/list/ignored_mobs = understanders.Copy()
 	if(length(hidden_ghosts))

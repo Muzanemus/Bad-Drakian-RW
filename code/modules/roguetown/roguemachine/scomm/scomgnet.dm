@@ -36,9 +36,7 @@
 
 	var/input_text = input(user, "Enter your message:", "Message")
 	if(input_text)
-		var/usedcolor = user.voice_color
-		if(user.voicecolor_override)
-			usedcolor = user.voicecolor_override
+		var/usedcolor = user.get_voice_color()
 		user.whisper(input_text)
 		if(length(input_text) > 100)
 			input_text = "<small>[input_text]</small>"

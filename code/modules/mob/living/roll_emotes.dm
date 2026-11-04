@@ -160,7 +160,7 @@ GLOBAL_LIST_INIT(rollable_stats, list(
 
 	var/styled_name = "<b>[emotelocation]</b>"
 	if(human?.voice_color)
-		var/color_to_use = human.voicecolor_override || human.voice_color
+		var/color_to_use = human.get_voice_color()
 		if(copytext(color_to_use, 1, 2) != "#")
 			color_to_use = "#[color_to_use]"
 		styled_name = "<span style='color:[color_to_use];text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;'><b>[emotelocation]</b></span>"

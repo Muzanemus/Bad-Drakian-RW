@@ -331,6 +331,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/anonymize = FALSE
 	var/masked_examine = FALSE
+	var/full_examine = TRUE
 	var/top_examine = FALSE
 	var/show_mouseover_role = FALSE
 	var/nsfw_examine_always = FALSE

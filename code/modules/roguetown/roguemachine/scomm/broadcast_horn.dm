@@ -46,9 +46,7 @@
 	if(!(get_turf(speaker) in get_adjacent_turfs(src)))
 		return
 	var/mob/living/carbon/human/H = speaker
-	var/usedcolor = H.voice_color
-	if(H.voicecolor_override)
-		usedcolor = H.voicecolor_override
+	var/usedcolor = H.get_voice_color()
 	var/list/tspans = list()
 	if(!raw_message)
 		return
