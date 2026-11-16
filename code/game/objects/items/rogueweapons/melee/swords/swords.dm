@@ -2635,7 +2635,7 @@
 /datum/intent/sword/cut/sabre/slow
 	clickcd = 12
 	damfactor = 1.25	//Better than rapier (Base is 1.1 for swords)
-	penfactor = 10		//Very slight buff to pen on cut mode. Still weaker then sword-chop mode.
+	penfactor = PEN_LIGHT		//Very slight buff to pen on cut mode. Still weaker then sword-chop mode.
 
 /obj/item/rogueweapon/sword/long/rhomphaia/stalker
 	name = "drow aruval"
@@ -2650,7 +2650,7 @@
 	max_integrity = 200//50 more than the standard rhomphaia
 	possible_item_intents = list(/datum/intent/sword/cut/falx, /datum/intent/sword/thrust/hook, /datum/intent/sword/chop/falx, /datum/intent/sword/disarm)
 	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/chop/militia, /datum/intent/pick/bad, /datum/intent/sword/disarm/range)//longer range, two hands on sword makes for better chop, if slower. Shitty pick using our weird spikes
-	alt_grips = null 
+	alt_grips = null
 	wdefense_wbonus = 4
 	bigboy = TRUE
 	special = /datum/special_intent/shin_swipe
@@ -2663,7 +2663,7 @@
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "drowshotel"
 	sheathe_icon = "drowshotel"
-	alt_grips = null 
+	alt_grips = null
 	possible_item_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/chop/long, /datum/intent/dagger/sucker_punch)
 	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/chop/long, /datum/intent/dagger/sucker_punch)
 	force = 27

@@ -364,6 +364,7 @@
 /obj/item/rogueweapon/estoc
 	twirly = SKILL_LEVEL_EXPERT
 	name = "estoc"
+	special = /datum/special_intent/piercing_lunge
 	desc = "A sword possessed of a quite long and tapered blade that is intended to be thrust between the \
 	gaps in an opponent's armor. The hilt is wrapped tight in black leather, and the crossguard is uniquely \
 	adorned with opposingly-curved quillons; perfect for parrying the poised perforations of opponents."

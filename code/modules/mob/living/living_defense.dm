@@ -61,7 +61,7 @@
 					if(absorb_text)
 						to_chat(src, span_notice("[absorb_text]"))
 
-	if(used_weapon)
+	if(armor_tier > 0 && used_weapon)
 		if(isitem(used_weapon))
 			var/obj/item/I = used_weapon
 			if(I.sharpness && I.max_blade_int && !(attack_flag in ARMOR_DR_ABSORB_TYPES))
@@ -69,10 +69,12 @@
 				if(dullness_ratio <= SHARPNESS_TIER2_THRESHOLD)	//Our weapon is CHUNKED. What are we PENNING WITH.
 					blocked = block_damage * 10
 
-	if(used_weapon && blocked >= block_damage)
-		SEND_SIGNAL(used_weapon, COMSIG_ITEM_ARMOR_BLOCKED)
-	if(mob_timers[MT_INVISIBILITY] > world.time)			
+	var/obj/item/blocked_weapon = used_weapon
+	if(blocked_weapon && blocked >= block_damage)
+		SEND_SIGNAL(blocked_weapon, COMSIG_ITEM_ARMOR_BLOCKED)
+	if(mob_timers[MT_INVISIBILITY] > world.time)
 		set_invisibility_expiry(world.time)
+		update_sneak_invis(reset = TRUE)
 	return blocked
 
 /proc/get_pen_info(mob/living/carbon/human/target, mob/living/attacker, obj/item/clothing/used_armor, def_zone, d_type, armor_pen, obj/item/I)
@@ -121,12 +123,12 @@
 	// If our negative sharpness malus is equal or greater than the balance bonus, we neutralize them both.
 	// This is to prevent edge cases where losing sharpness would -increase- our pen damage.
 	// Fundamentally, we shouldn't be penalized via sharpness beyond what we would've gained from our stats.
-	if(abs(balance_bonus) <= abs(sharpness_bonus) && sharpness_bonus <= 0 && balance_bonus >= 0)	
+	if(abs(balance_bonus) <= abs(sharpness_bonus) && sharpness_bonus <= 0 && balance_bonus >= 0)
 		balance_bonus = 0
 		sharpness_bonus = 0
 	pen_total += balance_bonus
 	pen_total += sharpness_bonus
-	// This proc's usage is meant to presume we're in the part of the 
+	// This proc's usage is meant to presume we're in the part of the
 	// proc pipeline that is already penning, so we give it at least a 1.
 	pen_total = clamp(pen_total, 1, 8)
 	return pen_total

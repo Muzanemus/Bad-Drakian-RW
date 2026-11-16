@@ -10,13 +10,14 @@
 		return FALSE
 	if(!can_see_cone(attacker))
 		return FALSE
-	var/paired_swing = src?.dualwield_twoswing
+	var/paired_swing = attacker?.dualwield_twoswing
 	if(!paired_swing && world.time < (last_parry + parrydelay))
 		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
 			return FALSE
 
 	if(!paired_swing)
 		last_parry = world.time
+		hud_used?.defdelay?.mark_dirty()
 		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
 			var/parrytime = setparrytime
 			changeNext_def(parrytime)
@@ -107,7 +108,7 @@
 
 	var/att_swift_capable = attacker.check_dodge_skill(check_trait = FALSE)
 	var/def_swift_capable = src.check_dodge_skill(check_trait = FALSE)
-	
+
 	if(used_weapon)
 		if(used_weapon.wbalance == WBALANCE_SWIFT)
 			if(mainhand && !offhand && def_swift_capable) // We're one-handing a swift-balanced weapon (rapiers, sabers, etc). Small parry boost (1 wdef equiv.)
@@ -377,7 +378,7 @@
 		else if(unarmed_knuckles)
 			unarmed_knuckles.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE)
 		else if(unarmed_bandages)
-			unarmed_bandages.take_damage(INTEG_PARRY_DECAY_NOSHARP, "slash", armor_penetration = 100)
+			unarmed_bandages.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE)
 		else
 			// Unarmed attacker
 			var/intdam = INTEG_PARRY_DECAY_UNARMED

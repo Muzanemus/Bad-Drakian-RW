@@ -4,7 +4,7 @@
 	if(user == src)
 		bad_guard(span_warning("I hit myself."))
 		return
-	if(!IM)
+	if(!IM && get_skill_level(/datum/skill/combat/unarmed) < SKILL_LEVEL_JOURNEYMAN)
 		bad_guard()
 		return
 	var/mob/living/carbon/human/H = user
@@ -77,7 +77,6 @@
 	to_chat(src, span_notice("[capitalize(attacker.p_theyre())] exposed!"))
 	remove_status_effect(/datum/status_effect/buff/clash)
 	apply_status_effect(/datum/status_effect/buff/adrenaline_rush)
-	purge_peel(GUARD_PEEL_REDUCTION)
 
 //This is a gargantuan, clunky proc that is meant to tally stats and weapon properties for the potential disarm.
 //For future coders: Feel free to change this, just make sure someone like Struggler statpack doesn't get 3-fold advantage.
@@ -339,7 +338,7 @@
 			if(RW)
 				RW.take_damage(RW.sharpness ? (INTEG_PARRY_DECAY) : (INTEG_PARRY_DECAY_NOSHARP), BRUTE, used_weapon.d_type)
 				RW.remove_bintegrity((SHARPNESS_ONHIT_DECAY), src)
-			
+
 			//if(used_weapon)
 			//	used_weapon.take_damage((used_weapon.sharpness ? (INTEG_PARRY_DECAY) : (INTEG_PARRY_DECAY_NOSHARP)), BRUTE, used_weapon.d_type)
 			//	used_weapon.remove_bintegrity((SHARPNESS_ONHIT_DECAY), src)

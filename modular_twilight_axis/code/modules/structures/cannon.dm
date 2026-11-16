@@ -227,7 +227,7 @@
 	damage = 110
 	damage_type = BRUTE
 	flag = "piercing"
-	armor_penetration = 100 // Maximum penetration in BD's percentage armor system.
+	armor_penetration = PEN_BSTEEL
 	speed = 2.5
 	woundclass = BCLASS_PIERCE
 	embedchance = 100

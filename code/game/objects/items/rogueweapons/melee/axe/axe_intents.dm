@@ -67,7 +67,7 @@
 	penfactor = PEN_BSTEEL
 	damfactor = 1.5
 	swingdelay = 1 SECONDS
-	
+
 	dodgeable_intent = FALSE
 	parriable_intent = FALSE
 	swingdelay_type = SWINGDELAY_CANCEL

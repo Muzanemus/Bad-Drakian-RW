@@ -449,7 +449,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	for(var/key in key_bindings)
 		if(!islist(key_bindings[key]))
 			key_bindings -= key
+			continue
 		var/list/binds = key_bindings[key]
+		var/old_special_index = binds.Find("intent_steal")
+		if(old_special_index)
+			if("intent_special" in binds)
+				binds -= "intent_steal"
+			else
+				binds[old_special_index] = "intent_special"
 		for(var/bind in binds)
 			if(!GLOB.keybindings_by_name[bind])
 				binds -= bind

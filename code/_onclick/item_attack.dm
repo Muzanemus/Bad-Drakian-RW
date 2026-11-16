@@ -193,7 +193,7 @@
 			if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence)
 				return
 
-	// Getting struck w/ /disrupt swingdelay type sets our swing_state to false. 
+	// Getting struck w/ /disrupt swingdelay type sets our swing_state to false.
 	// If we had the effect, but not the bool, we were interrupted. (Or something else went wrong.)
 	if(user.is_swinging() && !user.swing_state)
 		return
@@ -558,7 +558,7 @@
 
 /obj/attacked_by(obj/item/I, mob/living/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/newforce = get_complex_damage(I, user, blade_dulling) * (user.used_intent.demolition_mod ?? I.demolition_mod)
+	var/newforce = get_complex_damage(I, user, blade_dulling) * (isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod)
 	if(isclothing(src) || istype(src, /obj/item/rogueweapon))
 		newforce = min(newforce, 5)
 	if(!newforce)

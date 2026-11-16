@@ -243,7 +243,7 @@
 	gender = PLURAL
 	icon_state = "shalal"
 	item_state = "shalal"
-	armor = list("blunt" = 25, "slash" = 20, "stab" = 25,"fire" = 0, "acid" = 0)
+	armor = ARMOR_PADDED_BAD
 	heat_protection = FOOT_LEFT | FOOT_RIGHT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
@@ -336,7 +336,7 @@
 /obj/item/clothing/shoes/roguetown/boots/elven_boots/druidic
 	name = "blessed druid boots"
 	desc = "Boots shaped from consecrated root-wood, still pulsing with the Treefather's vigour. They offer firm footing and resist both thrust and cut slightly better than common elven craft."
-	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 20, "fire" = 0, "acid" = 0)
+	armor = list("blunt" = DR_ULTRA, "slash" = DBLOCK_MEDIUM, "stab" = DBLOCK_BSTEEL, "piercing" = DBLOCK_LIGHT, "fire" = DR_NONE, "acid" = DR_NONE)
 	max_integrity = ARMOR_INT_SIDE_IRON
 
 /obj/item/clothing/shoes/roguetown/boots/elven_boots/druidic/Initialize(mapload)

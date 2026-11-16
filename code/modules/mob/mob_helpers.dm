@@ -691,6 +691,7 @@
 	if(hud_used)
 		if(hud_used.def_intent)
 			hud_used.def_intent.update_icon()
+		hud_used.defdelay?.mark_dirty()
 	update_inv_hands()
 
 

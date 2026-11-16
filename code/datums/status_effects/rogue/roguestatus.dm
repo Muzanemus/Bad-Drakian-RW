@@ -57,7 +57,7 @@
 	if(newdur)
 		duration = newdur
 	. = ..()
-	
+
 /datum/status_effect/swingdelay/on_apply()
 	. = ..()
 	owner.swing_state = TRUE

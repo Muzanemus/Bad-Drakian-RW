@@ -130,63 +130,47 @@
 	return TRUE
 
 /proc/zone2covered(location, covered_locations)
+	return !!(covered_locations & attackzone2coveragezone(location))
+
+/proc/attackzone2coveragezone(location)
 	switch(location)
 		if(BODY_ZONE_HEAD)
-			if(covered_locations & HEAD)
-				return TRUE
+			return HEAD
 		if(BODY_ZONE_PRECISE_EARS)
-			if(covered_locations & EARS)
-				return TRUE
+			return EARS
 		if(BODY_ZONE_PRECISE_SKULL)
-			if(covered_locations & HAIR)
-				return TRUE
+			return HAIR
 		if(BODY_ZONE_PRECISE_NOSE)
-			if(covered_locations & NOSE)
-				return TRUE
+			return NOSE
 		if(BODY_ZONE_PRECISE_NECK)
-			if(covered_locations & NECK)
-				return TRUE
+			return NECK
 		if(BODY_ZONE_PRECISE_L_EYE)
-			if(covered_locations & LEFT_EYE)
-				return TRUE
+			return LEFT_EYE
 		if(BODY_ZONE_PRECISE_R_EYE)
-			if(covered_locations & RIGHT_EYE)
-				return TRUE
+			return RIGHT_EYE
 		if(BODY_ZONE_PRECISE_MOUTH)
-			if(covered_locations & MOUTH)
-				return TRUE
+			return MOUTH
 		if(BODY_ZONE_CHEST)
-			if(covered_locations & CHEST)
-				return TRUE
+			return CHEST
 		if(BODY_ZONE_PRECISE_STOMACH)
-			if(covered_locations & VITALS)
-				return TRUE
+			return VITALS
 		if(BODY_ZONE_PRECISE_GROIN)
-			if(covered_locations & GROIN)
-				return TRUE
+			return GROIN
 		if(BODY_ZONE_L_ARM)
-			if(covered_locations & ARM_LEFT)
-				return TRUE
+			return ARM_LEFT
 		if(BODY_ZONE_R_ARM)
-			if(covered_locations & ARM_RIGHT)
-				return TRUE
+			return ARM_RIGHT
 		if(BODY_ZONE_L_LEG)
-			if(covered_locations & LEG_LEFT)
-				return TRUE
+			return LEG_LEFT
 		if(BODY_ZONE_R_LEG)
-			if(covered_locations & LEG_RIGHT)
-				return TRUE
+			return LEG_RIGHT
 		if(BODY_ZONE_PRECISE_L_HAND)
-			if(covered_locations & HAND_LEFT)
-				return TRUE
+			return HAND_LEFT
 		if(BODY_ZONE_PRECISE_R_HAND)
-			if(covered_locations & HAND_RIGHT)
-				return TRUE
+			return HAND_RIGHT
 		if(BODY_ZONE_PRECISE_L_FOOT)
-			if(covered_locations & FOOT_LEFT)
-				return TRUE
+			return FOOT_LEFT
 		if(BODY_ZONE_PRECISE_R_FOOT)
-			if(covered_locations & FOOT_RIGHT)
-				return TRUE
+			return FOOT_RIGHT
 
-	return FALSE
+	return 0

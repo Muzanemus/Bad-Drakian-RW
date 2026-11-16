@@ -1302,7 +1302,7 @@
 		to_chat(user, span_suicide("<b>GET IT AWAY FROM ME!!</b>"))
 		REMOVE_TRAIT(user, TRAIT_PSYCHOSIS, CULT_TRAIT)
 		user.hallucination = 0
-		armor = getArmor("blunt" = 100, "slash" = 100, "stab" = 100, "piercing" = 100, "fire" = 50, "acid" = 0)
+		armor = getArmor("blunt" = DR_ULTRA, "slash" = DBLOCK_BSTEEL, "stab" = DBLOCK_BSTEEL, "piercing" = DBLOCK_BSTEEL, "fire" = DR_MEDIUM, "acid" = DR_NONE)
 
 /obj/item/clothing/neck/roguetown/dragon_scale/take_damage(damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armor_penetration)
 	. = ..()

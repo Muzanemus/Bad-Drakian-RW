@@ -928,7 +928,7 @@ BLIND     // can't see anything
 			if(ARMOR_CLASS_HEAVY)
 				armor_class_text = "Heavy"
 		lines += "<b>ARMOR CLASS:</b> [armor_class_text]"
-		lines += "[colorgrade_rating("🔨 BLUNT", armor.blunt, TRUE)] | [colorgrade_rating("🪓 SLASH", armor.slash, TRUE)]"
+		lines += "[colorgrade_rating("🔨 BLUNT", armor.blunt, TRUE, max_tier = 5)] | [colorgrade_rating("🪓 SLASH", armor.slash, TRUE)]"
 		lines += "[colorgrade_rating("🗡️ STAB", armor.stab, TRUE)] | [colorgrade_rating("🏹 PIERCE", armor.piercing, TRUE)]"
 	if(self_examine)
 		var/true_durability = get_true_durability_percent_text()

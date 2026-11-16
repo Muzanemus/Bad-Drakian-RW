@@ -80,8 +80,8 @@
 	chargetime = 0
 	recovery = 5
 	damfactor = 1
-	penfactor = PEN_NONE		
-	reach = 1								
+	penfactor = PEN_NONE
+	reach = 1
 	icon_state = "instrike"
 	item_d_type = "slash"
 

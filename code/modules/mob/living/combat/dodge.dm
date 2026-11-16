@@ -10,6 +10,7 @@
 		return FALSE
 	if(!paired_swing)
 		last_dodge = world.time
+		hud_used?.defdelay?.mark_dirty()
 	if(src.loc == user.loc)
 		return FALSE
 	if(attack_intent)
@@ -199,7 +200,7 @@
 			if(HAS_TRAIT(attacker, TRAIT_FENCERDEXTERITY))
 				prob2defend -= 10
 				ignore_DE_bonus = TRUE
-		
+
 		if(!is_in_cone)
 			ignore_DE_bonus = TRUE
 

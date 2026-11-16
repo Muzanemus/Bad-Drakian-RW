@@ -172,4 +172,3 @@
 	contains = list(/obj/item/rogueweapon/greatsword/elvish)
 	ship_qty_min = 1
 	ship_qty_max = 2
-

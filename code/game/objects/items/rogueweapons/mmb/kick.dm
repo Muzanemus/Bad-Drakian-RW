@@ -45,7 +45,7 @@
 		if(M.checkmiss(src))
 			return FALSE
 		SEND_SIGNAL(M, COMSIG_MOB_KICKED)
-		if(M.checkdefense(mmb_intent, src))
+		if(M.checkdefense(kick_intent, src))
 			return FALSE
 		if(ishuman(M))
 			var/mob/living/carbon/human/H = M

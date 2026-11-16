@@ -99,7 +99,7 @@
 ///Mob ref is only needed for their dir to know how to rotate it and for the throw proc.
 /obj/item/proc/get_deflected(mob/deflector)
 	var/turnangle = (prob(50) ? 270 : 90)
-	if(prob(10))	
+	if(prob(10))
 		turnangle = 0 //Right back at thee
 	var/turndir = turn(deflector.dir, turnangle)
 	var/dist = rand(3, 7)

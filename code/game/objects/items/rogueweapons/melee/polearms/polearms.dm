@@ -143,7 +143,7 @@
 	animname = "chop"
 	desc = "A cleave that cuts through a second target behind the first. Weakly penetrative."
 	hitsound = list('sound/combat/hits/bladed/genchop (1).ogg', 'sound/combat/hits/bladed/genchop (2).ogg', 'sound/combat/hits/bladed/genchop (3).ogg')
-	penfactor = 35
+	penfactor = PEN_MEDIUM
 	item_d_type = "slash"
 
 /datum/intent/spear/cut/bardiche
@@ -1088,8 +1088,8 @@
 	force = 15
 	force_wielded = 30
 	possible_item_intents = list(/datum/intent/spear/thrust/bad)
-	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak, /datum/intent/spear/thrust/bad)
-	name = "eagle's beak"
+	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak, /datum/intent/spear/thrust/bad, /datum/intent/mace/warhammer/pick/ranged)
+	name = "steel lucerne"
 	desc = "A reinforced pole affixed with an ornate steel eagle's head, of which its beak is intended to pierce with great harm."
 	icon_state = "eaglebeak"
 	icon = 'icons/roguetown/weapons/64.dmi'
@@ -1128,7 +1128,7 @@
 	desc = "A magnificent lucerne of blacksteel. Purpose-made for killing plate-armored opponents, it features a maillebreaker's point and a \
 	flared macehead; excellent for piercing and shattering alloys, respectively. Wrap a length of cloth around the shaft to bear your heraldry."
 	possible_item_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak, /datum/intent/spear/thrust/bad)
-	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak, /datum/intent/spear/thrust)
+	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak, /datum/intent/spear/thrust, /datum/intent/mace/warhammer/pick/ranged)
 	icon_state = "bs_eaglebeak"
 	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	smeltresult = /obj/item/ingot/blacksteel
@@ -1204,7 +1204,7 @@
 	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	icon_state = "bronzespear"
 	smeltresult = /obj/item/ingot/bronze
-	armor_penetration = 22 //In-between a spear and javelin.
+	armor_penetration = PEN_LIGHT //In-between a spear and javelin.
 	embedding = list("embedded_pain_multiplier" = 4, "embed_chance" = 33, "embedded_fall_chance" = 2)
 	max_blade_int = 225
 	max_integrity = 155
@@ -1708,9 +1708,9 @@
 	<small><span class='bloody'>Rejoice, so says the Father. \
 	For with our fall, Judgement shall follow.</span></small>"
 	icon_state = "corbin"
-	possible_item_intents = list(/datum/intent/spear/thrust/eaglebeak/oneh)//You, however, get the pike proper.
+	possible_item_intents = list(/datum/intent/spear/thrust/oneh)//You, however, get the pike proper.
 	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak,
-	/datum/intent/spear/thrust/eaglebeak, /datum/intent/mace/warhammer/pick/ranged)//Thrust is for THIS one. Not the other.
+	/datum/intent/spear/thrust/bad, /datum/intent/mace/warhammer/pick/ranged)//Thrust is for THIS one. Not the other.
 
 /obj/item/rogueweapon/eaglebeak/corbin/relic/ComponentInitialize()
 	AddComponent(\

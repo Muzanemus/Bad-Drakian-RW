@@ -569,7 +569,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/race_bonus
 
 	/// Whether we can see the feint HUD bar.
-	var/feint_hud = FALSE 
+	var/feint_hud = FALSE
 
 /datum/preferences/New(client/C)
 	parent = C

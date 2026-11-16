@@ -75,33 +75,38 @@
 	var/datum/component/storage/STR
 	var/margin = 0
 	var/exp_to_gain = 0
+	var/steal_radius = 1
 	var/resolving = FALSE
 	var/list/odds_labels
 
-/datum/pickpocket_session/New(mob/living/carbon/human/thief, mob/living/carbon/human/victim, obj/item/storage/container, margin, exp_to_gain)
+/datum/pickpocket_session/New(mob/living/carbon/human/thief, mob/living/carbon/human/victim, obj/item/storage/container, margin, exp_to_gain, steal_radius)
 	. = ..()
 	src.thief = thief
 	src.victim = victim
 	src.container = container
 	src.margin = margin
 	src.exp_to_gain = exp_to_gain
+	src.steal_radius = steal_radius
 	STR = container.GetComponent(/datum/component/storage)
 	if(!STR || !STR.pickpocket_show(thief))
 		qdel(src)
 		return
 	build_odds_labels()
 	RegisterSignal(thief, COMSIG_MOB_CLICKON, PROC_REF(on_click))
-	RegisterSignal(thief, list(COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING), PROC_REF(on_disturbed))
-	RegisterSignal(victim, list(COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING), PROC_REF(on_disturbed))
+	RegisterSignal(thief, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING), PROC_REF(on_disturbed))
+	RegisterSignal(victim, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING), PROC_REF(on_disturbed))
+	RegisterSignal(container, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING), PROC_REF(on_disturbed))
 
 /datum/pickpocket_session/Destroy()
 	clear_odds_labels()
 	if(thief)
-		UnregisterSignal(thief, list(COMSIG_MOB_CLICKON, COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING))
+		UnregisterSignal(thief, list(COMSIG_MOB_CLICKON, COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
 		if(STR && thief.active_storage == STR)
 			STR.hide_from(thief)
 	if(victim)
-		UnregisterSignal(victim, list(COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING))
+		UnregisterSignal(victim, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
+	if(container)
+		UnregisterSignal(container, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
 	thief = null
 	victim = null
 	container = null
@@ -149,14 +154,20 @@
 	return
 
 /datum/pickpocket_session/proc/attempt_lift(obj/item/wanted)
+	if(QDELETED(src) || QDELETED(thief) || QDELETED(victim) || QDELETED(container) || QDELETED(STR) || QDELETED(wanted))
+		qdel(src)
+		return
+	if(thief.active_storage != STR || container.loc != victim || wanted.loc != container || victim.cmode || !thief.can_reach_pickpocket_target(victim, steal_radius))
+		qdel(src)
+		return
 	if(thief.get_active_held_item())
 		to_chat(thief, span_warning("My hand is full."))
 		qdel(src)
 		return
 	var/success = prob(thief.pickpocket_extract_chance(wanted, istype(container, /obj/item/storage/belt)))
 	if(success)
-		STR.remove_from_storage(wanted, get_turf(victim))
-	else
+		success = STR.remove_from_storage(wanted, get_turf(victim))
+	if(!success)
 		to_chat(thief, span_warning("My fingers slip off [wanted]."))
 	thief.pickpocket_feedback(victim, margin, container)
 	if(success)
@@ -291,8 +302,8 @@
 		to_chat(thief, span_info("[target]: [ring_chance]% to slip free."))
 		var/success = prob(ring_chance)
 		if(success)
-			victim.dropItemToGround(target)
-		else
+			success = victim.dropItemToGround(target)
+		if(!success)
 			to_chat(thief, span_warning("I can't work [target] loose without them noticing."))
 		thief.pickpocket_feedback(victim, margin, target)
 		if(success)
@@ -308,10 +319,10 @@
 			thief.changeNext_move(clickcd)
 			return
 		thief.changeNext_move(clickcd)
-		new /datum/pickpocket_session(thief, victim, container, margin, exp_to_gain)
+		new /datum/pickpocket_session(thief, victim, container, margin, exp_to_gain, steal_radius)
 		return
 
-	victim.dropItemToGround(target)
-	thief.pickpocket_feedback(victim, margin, target)
-	thief.finalize_pickpocket_steal(victim, target, exp_to_gain)
+	if(victim.dropItemToGround(target))
+		thief.pickpocket_feedback(victim, margin, target)
+		thief.finalize_pickpocket_steal(victim, target, exp_to_gain)
 	thief.changeNext_move(clickcd)

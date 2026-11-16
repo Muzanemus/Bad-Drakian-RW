@@ -1138,7 +1138,7 @@
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/druidic
 	name = "blessed druid helm"
 	desc = "A helm grown deep within Dendor's sanctified grove, hardened by ancient sap and ritual fire. It turns aside both blade and piercing thrust, though a skilled slasher may still find purchase."
-	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0)
+	armor = list("blunt" = DR_ULTRA, "slash" = DBLOCK_MEDIUM, "stab" = DBLOCK_BSTEEL, "piercing" = DBLOCK_MEDIUM, "fire" = DR_NONE, "acid" = DR_NONE)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/druidic/Initialize(mapload)
 	. = ..()
@@ -1525,7 +1525,7 @@
 	icon = 'icons/roguetown/clothing/special/mimichead.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/mimichead.dmi'
 	icon_state = "mimichead"
-	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0)//druid helmet stats, seems fitting cause it's magic wood
+	armor = list("blunt" = DR_ULTRA, "slash" = DBLOCK_MEDIUM, "stab" = DBLOCK_BSTEEL, "piercing" = DBLOCK_MEDIUM, "fire" = DR_NONE, "acid" = DR_NONE)//druid helmet stats, seems fitting cause it's magic wood
 	max_integrity = ARMOR_INT_HELMET_HEAVY_IRON
 	flags_inv = HIDEEARS|HIDEFACE|HIDESNOUT|HIDEHAIR|HIDEFACIALHAIR
 	blocksound = list('sound/vo/mobs/mimic/mimic_attack1.ogg','sound/vo/mobs/mimic/mimic_attack2.ogg','sound/vo/mobs/mimic/mimic_attack3.ogg')
@@ -1558,7 +1558,7 @@
 	icon = 'icons/roguetown/clothing/special/jar.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/jar.dmi'
 	icon_state = "jar"
-	armor = list("blunt" = 10, "slash" = 80, "stab" = 100, "piercing" = 100, "fire" = 100, "acid" = 0)//UNBREAKABLE ALEXANDER
+	armor = list("blunt" = DR_LIGHT, "slash" = DBLOCK_HEAVY, "stab" = DBLOCK_BSTEEL, "piercing" = DBLOCK_BSTEEL, "fire" = DR_ULTRA, "acid" = DR_NONE)//UNBREAKABLE ALEXANDER
 	blocksound = list('sound/combat/hits/onstone/wallhit.ogg')
 	break_sound = 'sound/foley/glassbreak.ogg'
 	max_integrity = ARMOR_INT_HELMET_CLOTH//actually very breakable

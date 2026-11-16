@@ -379,7 +379,7 @@
 				var/foot_charge_damage = max(base_damage + max(round(sprint_distance / 2), 0) + FLOOR(foot_effective_str / 5, 1), 1)
 				if(foot_target_zone != BODY_ZONE_CHEST)
 					foot_charge_damage += 2
-				var/foot_penetration = 35
+				var/foot_penetration = PEN_MEDIUM
 				var/foot_armor_block = defender.run_armor_check(foot_target_zone, "stab", armor_penetration = foot_penetration, damage = foot_charge_damage)
 				var/effective_foot_block = min(foot_armor_block, max(foot_charge_damage - 5, 0))
 				if(defender.apply_damage(foot_charge_damage, BRUTE, foot_target_zone, effective_foot_block))
@@ -604,7 +604,7 @@
 				var/target_zone = charger.zone_selected
 				if(!target_zone)
 					target_zone = BODY_ZONE_CHEST
-				var/armor_block = defender.run_armor_check(target_zone, "stab", armor_penetration = 40, damage = charge_damage)
+				var/armor_block = defender.run_armor_check(target_zone, "stab", armor_penetration = PEN_HEAVY, damage = charge_damage)
 				// Mounted charge impacts should always transfer some force, even through heavy armor.
 				var/effective_armor_block = min(armor_block, max(charge_damage - 10, 0))
 				defender.apply_damage(charge_damage, BRUTE, target_zone, effective_armor_block)

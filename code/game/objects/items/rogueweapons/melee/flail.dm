@@ -100,7 +100,7 @@
 	damfactor = 1.3
 	reach = 2
 	hitsound = list('sound/combat/hits/bladed/genchop (1).ogg', 'sound/combat/hits/bladed/genchop (2).ogg', 'sound/combat/hits/bladed/genchop (3).ogg')
-	penfactor = 35
+	penfactor = PEN_MEDIUM
 	chargedloop = /datum/looping_sound/flailswing
 	keep_looping = TRUE
 	blade_class = BCLASS_CHOP
