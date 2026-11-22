@@ -4,12 +4,14 @@
  * @license MIT
  */
 
+import { useDispatch } from 'tgui/backend';
 import { Pane } from 'tgui/layouts';
 import { Button, Section, Stack } from 'tgui-core/components';
 
 import { NowPlayingWidget, useAudio } from './audio';
 import { ChatPanel, ChatTabs } from './chat';
 import { useGame } from './game';
+import { reconnectStopped } from './game/actions';
 import { Notifications } from './Notifications';
 import { PingIndicator } from './ping';
 import { ReconnectButton } from './reconnect';
@@ -19,6 +21,7 @@ export const Panel = (props) => {
   const audio = useAudio();
   const settings = useSettings();
   const game = useGame();
+  const dispatch = useDispatch();
   if (process.env.NODE_ENV !== 'production') {
     const { useDebug, KitchenSink } = require('tgui/debug');
     const debug = useDebug();
@@ -81,17 +84,23 @@ export const Panel = (props) => {
               <ChatPanel lineHeight={settings.lineHeight} />
             </Pane.Content>
             <Notifications>
-              {game.connectionLostAt && (
+              {(game.connectionLostAt || game.roundRestartedAt) && (
                 <Notifications.Item rightSlot={<ReconnectButton />}>
-                  You are either AFK, experiencing lag or the connection has
-                  closed.
-                </Notifications.Item>
-              )}
-              {game.roundRestartedAt && (
-                <Notifications.Item>
-                  The connection has been closed because the server is
-                  restarting. Auto-reconnect will keep trying for up to 10
-                  minutes.
+                  {game.roundRestartedAt
+                    ? 'The server is restarting.'
+                    : 'The server has stopped responding.'}{' '}
+                  {game.reconnectStartedAt
+                    ? 'If disconnected, auto-reconnect will keep trying for up to 15 minutes.'
+                    : 'Automatic retries stopped. You can reconnect manually.'}
+                  {!!game.reconnectStartedAt && (
+                    <Button
+                      ml={1}
+                      color="white"
+                      onClick={() => dispatch(reconnectStopped())}
+                    >
+                      Stop retrying
+                    </Button>
+                  )}
                 </Notifications.Item>
               )}
             </Notifications>

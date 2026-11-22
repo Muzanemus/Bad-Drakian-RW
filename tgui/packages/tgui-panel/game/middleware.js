@@ -5,7 +5,12 @@
  */
 
 import { pingSoft, pingSuccess } from '../ping/actions';
-import { connectionLost, connectionRestored, roundRestarted } from './actions';
+import {
+  connectionLost,
+  connectionRestored,
+  reconnectStopped,
+  roundRestarted,
+} from './actions';
 import {
   CONNECTION_LOST_AFTER,
   RECONNECT_INITIAL_DELAY,
@@ -25,30 +30,58 @@ const withTimestamp = (action) => ({
 export const gameMiddleware = (store) => {
   let lastPingedAt;
   let nextReconnectAt;
+  let checkingConnection = false;
 
-  setInterval(() => {
+  setInterval(async () => {
     const state = store.getState();
     if (!state) {
       return;
     }
-    const game = selectGame(state);
+    let game = selectGame(state);
     const pingsAreFailing =
-      lastPingedAt && Date.now() >= lastPingedAt + CONNECTION_LOST_AFTER;
+      lastPingedAt !== undefined &&
+      Date.now() >= lastPingedAt + CONNECTION_LOST_AFTER;
     if (!game.connectionLostAt && pingsAreFailing) {
       store.dispatch(withTimestamp(connectionLost()));
+      game = selectGame(store.getState());
     }
     if (game.connectionLostAt && !pingsAreFailing) {
       store.dispatch(withTimestamp(connectionRestored()));
+      return;
     }
 
+    if (!game.reconnectStartedAt) {
+      return;
+    }
+    const deadline = game.reconnectStartedAt + RECONNECT_TIMEOUT;
+    if (Date.now() >= deadline) {
+      store.dispatch(reconnectStopped());
+      return;
+    }
     if (
-      game.roundRestartedAt &&
-      pingsAreFailing &&
-      Date.now() >= nextReconnectAt &&
-      Date.now() < game.roundRestartedAt + RECONNECT_TIMEOUT
+      !pingsAreFailing ||
+      Date.now() < nextReconnectAt ||
+      checkingConnection
     ) {
-      nextReconnectAt = Date.now() + RECONNECT_INTERVAL;
-      Byond.command('.reconnect');
+      return;
+    }
+
+    checkingConnection = true;
+    nextReconnectAt = Date.now() + RECONNECT_INTERVAL;
+    const pingedAtBeforeCheck = lastPingedAt;
+    try {
+      const url = await Byond.winget('', 'url');
+      const currentGame = selectGame(store.getState());
+      if (
+        (url === '' || url === null) &&
+        lastPingedAt === pingedAtBeforeCheck &&
+        currentGame.reconnectStartedAt === game.reconnectStartedAt &&
+        Date.now() < deadline
+      ) {
+        Byond.command('.reconnect');
+      }
+    } catch {} finally {
+      checkingConnection = false;
     }
   }, 1000);
 
@@ -58,6 +91,13 @@ export const gameMiddleware = (store) => {
     if (type === pingSuccess.type || type === pingSoft.type) {
       lastPingedAt = Date.now();
       return next(action);
+    }
+
+    if (
+      type === connectionLost.type &&
+      !selectGame(store.getState()).roundRestartedAt
+    ) {
+      nextReconnectAt = Date.now() + RECONNECT_INTERVAL;
     }
 
     if (type === roundRestarted.type) {

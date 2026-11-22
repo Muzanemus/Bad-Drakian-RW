@@ -7,4 +7,4 @@
 export const CONNECTION_LOST_AFTER = 45000;
 export const RECONNECT_INITIAL_DELAY = 60000;
 export const RECONNECT_INTERVAL = 15000;
-export const RECONNECT_TIMEOUT = 10 * 60 * 1000;
+export const RECONNECT_TIMEOUT = 15 * 60 * 1000;
