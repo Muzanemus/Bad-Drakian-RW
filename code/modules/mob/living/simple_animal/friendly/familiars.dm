@@ -18,6 +18,7 @@
 	butcher_results = list(/obj/item/natural/stone = 1)
 
 	pass_flags = PASSMOB //We don't want them to block players.
+	cmode = FALSE
 	base_intents = list(INTENT_HELP)
 	melee_damage_lower = 1
 	melee_damage_upper = 2

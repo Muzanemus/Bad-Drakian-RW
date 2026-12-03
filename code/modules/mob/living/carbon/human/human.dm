@@ -990,7 +990,7 @@
 
 // Ported from Ochre-Valley/Ochre-Valley, commit 51a4619418957b818b2b64dd3f7cf63a0f2778e8.
 /mob/living/carbon/human/RightMouseDrop_T(atom/dragged, mob/living/user)
-	var/mob/living/carbon/target = dragged
+	var/mob/living/target = dragged
 	if(!istype(target) || target == src || !isliving(user) || (user != src && user != target))
 		return ..()
 	if(user.get_active_held_item() || stat != CONSCIOUS || !can_piggyback(target))
@@ -1022,11 +1022,11 @@
 	visible_message(span_notice("[target] gently sits on [src]'s shoulder."))
 
 //src is the user that will be carrying, target is the mob to be carried
-/mob/living/carbon/human/proc/can_piggyback(mob/living/carbon/target)
-	return (istype(target) && target.stat == CONSCIOUS && !cmode && !target.cmode && Adjacent(target))
+/mob/living/carbon/human/proc/can_piggyback(mob/living/target)
+	return (iscarbon(target) || istype(target, /mob/living/simple_animal/pet/familiar)) && target.stat == CONSCIOUS && !cmode && !target.cmode && Adjacent(target)
 
-/mob/living/carbon/human/proc/can_be_firemanned(mob/living/carbon/target)
-	return (ishuman(target) && !(target.mobility_flags & MOBILITY_STAND))
+/mob/living/carbon/human/proc/can_be_firemanned(mob/living/target)
+	return (ishuman(target) || istype(target, /mob/living/simple_animal/pet/familiar)) && !(target.mobility_flags & MOBILITY_STAND)
 
 /mob/living/carbon/human/get_mob_buckling_height(mob/seat)
 	if(istype(seat, /mob/living/simple_animal))
@@ -1035,7 +1035,7 @@
 			return 0
 	return ..()
 
-/mob/living/carbon/human/proc/fireman_carry(mob/living/carbon/target)
+/mob/living/carbon/human/proc/fireman_carry(mob/living/target)
 	var/carrydelay = 50 //if you have latex you are faster at grabbing
 
 	if(HAS_TRAIT(src, TRAIT_TINY))
@@ -1060,7 +1060,7 @@
 				return
 	to_chat(src, span_warning("I fail to carry [target]."))
 
-/mob/living/carbon/human/proc/piggyback(mob/living/carbon/target)
+/mob/living/carbon/human/proc/piggyback(mob/living/target)
 	if(can_piggyback(target))
 		visible_message(span_notice("[target] starts to climb onto [src]..."))
 		if(do_after(target, 15, target = src))

@@ -90,6 +90,7 @@
 	var/static/list/can_ride_typecache = typecacheof(list(
 		/mob/living/carbon/human,
 		/mob/living/simple_animal/hostile,
+		/mob/living/simple_animal/pet/familiar,
 		/mob/living/carbon/human/species/goblin,
 	))
 	var/lastpuke = 0
