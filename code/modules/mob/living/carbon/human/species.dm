@@ -1531,7 +1531,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/shove_dir = get_dir(user.loc, target_oldturf)
 		var/turf/target_shove_turf = get_step(target.loc, shove_dir)
 		var/mob/living/target_collateral_mob
-		var/obj/structure/table/target_table
+		var/obj/structure/target_table
 //		var/obj/machinery/disposal/bin/target_disposal_bin
 		var/shove_blocked = FALSE //Used to check if a shove is blocked so that if it is knockdown logic can be applied
 
@@ -1543,7 +1543,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			else
 				target.Move(target_shove_turf, shove_dir)
 				if(get_turf(target) == target_oldturf)
-					target_table = locate(/obj/structure/table) in target_shove_turf.contents
+					target_table = get_table_surface(target_shove_turf)
 	//				target_disposal_bin = locate(/obj/machinery/disposal/bin) in target_shove_turf.contents
 					if(target_table)
 						shove_blocked = TRUE
@@ -1766,7 +1766,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/shove_dir = get_dir(user.loc, target_oldturf)
 		var/turf/target_shove_turf = get_step(target.loc, shove_dir)
 		var/mob/living/target_collateral_mob
-		var/obj/structure/table/target_table
+		var/obj/structure/target_table
 		var/shove_blocked = FALSE //Used to check if a shove is blocked so that if it is knockdown logic can be applied
 
 		target_collateral_mob = locate(/mob/living) in target_shove_turf.contents
@@ -1778,7 +1778,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 		if(get_turf(target) == target_oldturf)
 			if(stander)
-				target_table = locate(/obj/structure/table) in target_shove_turf.contents
+				target_table = get_table_surface(target_shove_turf)
 				shove_blocked = TRUE
 		else
 			if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL)) // basically a 2-tile kick, straight up instant. Works with walls and tables for knockdowns

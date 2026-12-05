@@ -43,7 +43,10 @@
 /proc/get_table_surface(location)
 	if(!location)
 		return null
-	return (locate(/obj/structure/table) in location) || (locate(/obj/structure/flora/roguetree/stump) in location)
+	var/obj/structure/table/surface = locate(/obj/structure/table) in location
+	if(surface)
+		return surface
+	return locate(/obj/structure/flora/roguetree/stump) in location
 
 /obj/structure/table/Initialize(mapload)
 	. = ..()

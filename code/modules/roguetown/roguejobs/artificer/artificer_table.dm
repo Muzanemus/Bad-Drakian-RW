@@ -12,6 +12,11 @@
 	/// Artificers Recipe
 	var/datum/artificer_recipe/artrecipe
 
+/obj/machinery/artificer_table/CanPass(atom/movable/mover, turf/target)
+	if(has_table_surface(get_turf(mover)))
+		return TRUE
+	return ..()
+
 /obj/machinery/artificer_table/examine(mob/user)
 	. = ..()
 	if(material)

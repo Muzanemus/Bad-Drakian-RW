@@ -932,7 +932,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /atom/proc/ontable()
 	if(!isturf(src.loc))
 		return FALSE
-	for(var/obj/structure/table/T in src.loc)
+	if(has_table_surface(src.loc))
 		return TRUE
 	for(var/obj/machinery/anvil/A in src.loc)
 		return TRUE

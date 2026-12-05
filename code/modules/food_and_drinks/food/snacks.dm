@@ -813,10 +813,9 @@ All foods are distributed among various categories. Use common sense.
 		return 1 // no afterattack here
 
 /obj/item/reagent_containers/food/snacks/MouseDrop(atom/over)
-	var/turf/T = get_turf(src)
-	var/obj/structure/table/TB = locate(/obj/structure/table) in T
-	if(TB)
-		TB.MouseDrop(over)
+	var/obj/structure/surface = get_table_surface(get_turf(src))
+	if(surface)
+		surface.MouseDrop(over)
 	else
 		return ..()
 

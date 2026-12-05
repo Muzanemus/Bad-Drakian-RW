@@ -194,7 +194,7 @@
 				var/shove_dir = get_dir(user.loc, target_oldturf)
 				var/turf/target_shove_turf = get_step(target.loc, shove_dir)
 				var/mob/living/target_collateral_mob
-				var/obj/structure/table/target_table
+				var/obj/structure/target_table
 				var/shove_blocked = FALSE //Used to check if a shove is blocked so that if it is knockdown logic can be applied
 				if(prob(30 + generic_stat_comparison(user.STASTR, target.STACON) ))//check if we actually shove them
 					target_collateral_mob = locate(/mob/living) in target_shove_turf.contents
@@ -203,7 +203,7 @@
 					else
 						target.Move(target_shove_turf, shove_dir)
 						if(get_turf(target) == target_oldturf)
-							target_table = locate(/obj/structure/table) in target_shove_turf.contents
+							target_table = get_table_surface(target_shove_turf)
 							if(target_table)
 								shove_blocked = TRUE
 
