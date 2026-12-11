@@ -81,6 +81,12 @@
 	H.underwear = src
 	chest.add_bodypart_feature(undies_feature)
 
+/obj/item/undies/Moved(atom/oldloc, direction, forced)
+	. = ..()
+	if(oldloc != loc && ishuman(oldloc))
+		var/mob/living/carbon/human/wearer = oldloc
+		wearer.clear_worn_underwear(src)
+
 /obj/item/undies/Destroy()
 	undies_feature = null
 	return ..()
