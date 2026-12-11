@@ -102,6 +102,12 @@
 	GW = locate(/atom/movable/screen/plane_master/game_world_above) in client.screen
 	if(GW)
 		GW.backdrop(src)
+	GW = locate(/atom/movable/screen/plane_master/game_world_below) in client.screen
+	if(GW)
+		GW.backdrop(src)
+	GW = locate(/atom/movable/screen/plane_master/game_world_walls) in client.screen
+	if(GW)
+		GW.backdrop(src)
 
 ///Adjust the drugginess of a mob
 /mob/proc/adjust_drugginess(amount)
