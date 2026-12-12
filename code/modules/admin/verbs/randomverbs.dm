@@ -774,6 +774,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		ADMIN_PUNISHMENT_DIVINE_WRATH,
 		ADMIN_PUNISHMENT_TIE_LACES,
 		ADMIN_PUNISHMENT_CHASTITY_CAGE,
+		ADMIN_PUNISHMENT_CLOTHING_EXPLOSION,
 	)
 
 	var/punishment = input("Choose a punishment", "DIVINE SMITING") as null|anything in sortList(punishment_list)
@@ -905,6 +906,23 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		if(ADMIN_PUNISHMENT_CHASTITY_CAGE)
 			smite_chastity_cage(target)
 			return
+		if(ADMIN_PUNISHMENT_CLOTHING_EXPLOSION)
+			var/turf/blast_turf = get_turf(target)
+			if(!blast_turf)
+				to_chat(usr, span_warning("The target must be on the map!"))
+				return
+
+			var/clothing_dropped = FALSE
+			for(var/obj/item/clothing/garment in target.get_equipped_items(include_beltslots = FALSE))
+				if(!QDELETED(garment) && garment.loc == target && target.dropItemToGround(garment))
+					clothing_dropped = TRUE
+			if(!clothing_dropped)
+				to_chat(usr, span_warning("[target] is wearing no removable clothing!"))
+				return
+
+			new /obj/effect/temp_visual/explosion/fast(blast_turf)
+			playsound(blast_turf, 'sound/misc/explode/explosion.ogg', 60, TRUE)
+			target.visible_message(span_warning("[target]'s clothing bursts off with a bang!"), span_warning("Your clothing bursts off with a bang!"))
 	punish_log(target, punishment)
 
 /client/proc/smite_chastity_cage(mob/living/target)

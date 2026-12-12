@@ -83,6 +83,7 @@
 #define ADMIN_PUNISHMENT_DIVINE_WRATH "Divine Wrath"
 #define ADMIN_PUNISHMENT_TIE_LACES "Tie Shoelaces"
 #define ADMIN_PUNISHMENT_CHASTITY_CAGE "Chastity Cage"
+#define ADMIN_PUNISHMENT_CLOTHING_EXPLOSION "Clothing Explosion"
 
 #define AHELP_ACTIVE 1
 #define AHELP_CLOSED 2
