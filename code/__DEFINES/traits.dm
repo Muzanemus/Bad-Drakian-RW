@@ -958,6 +958,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 
 //quirk traits
 #define TRAIT_ORGASM_DENIER "orgasm_denier"
+#define TRAIT_NO_RIBS "no_ribs"
 #define TRAIT_RESILIENT_LOVER "resilient_lover"
 #define TRAIT_HEIGHTENED_SENSITIVITY "heightened_sensitivity"
 #define TRAIT_DULLED_SENSITIVITY "dulled_sensitivity"

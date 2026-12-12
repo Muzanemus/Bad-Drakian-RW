@@ -121,6 +121,13 @@
 	if(tail)
 		tail.fertility = TRUE
 
+/datum/quirk/no_ribs
+	name = "No Ribs"
+	point_cost = 0
+	desc = "My missing ribs let me bend farther than most."
+	custom_text = "Adds Suck my own pintle to the Hands tab of your self-targeted ERP panel. Requires access to your mouth and pintle."
+	added_traits = list(TRAIT_NO_RIBS)
+
 /datum/quirk/orgasmdenier
 	name = "Orgasm Denier"
 	point_cost = 0

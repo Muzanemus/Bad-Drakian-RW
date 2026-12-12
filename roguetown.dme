@@ -994,6 +994,7 @@
 #include "code\datums\sexcon\sex_actions\oral\kissing.dm"
 #include "code\datums\sexcon\sex_actions\oral\nuzzle_armpit.dm"
 #include "code\datums\sexcon\sex_actions\oral\rimming.dm"
+#include "code\datums\sexcon\sex_actions\oral\self_blowjob.dm"
 #include "code\datums\sexcon\sex_actions\oral\suck_balls.dm"
 #include "code\datums\sexcon\sex_actions\oral\suck_nipples.dm"
 #include "code\datums\sexcon\sex_actions\sex\anal_ride_sex.dm"
