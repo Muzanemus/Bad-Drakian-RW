@@ -191,7 +191,12 @@
 		if("change_artist")
 			field = "song_artist"
 	var/label = labels[action]
-	var/limit = (action in list("rumour", "gossip")) ? 400 : MAX_MESSAGE_LEN
+	var/limit = MAX_MESSAGE_LEN
+	switch(action)
+		if("rumour", "gossip")
+			limit = 400
+		if("ooc_notes", "erpprefs")
+			limit = MAX_TGUI_INPUT
 	var/multiline = !(action in list("ooc_extra", "change_title", "change_artist"))
 	var/prompt = "Edit [label]. Leave it blank to clear."
 	if(action == "ooc_extra")
