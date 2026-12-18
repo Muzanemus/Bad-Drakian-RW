@@ -57,7 +57,8 @@
 
 /mob/living/unpixel_shift()
 	. = ..()
-	reset_pixel_rotation()
+	if(pixel_rotation && !get_piggyback_carrier())
+		reset_pixel_rotation()
 	passthroughable = NONE
 	if(is_shifted)
 		is_shifted = FALSE
@@ -138,11 +139,22 @@
 /mob/proc/pixel_rotate(angle)
 	return
 
+/mob/living/proc/get_piggyback_carrier()
+	var/mob/living/carbon/human/carrier = buckled
+	if(!istype(carrier))
+		return
+	var/datum/component/riding/human/riding = carrier.GetComponent(/datum/component/riding/human)
+	if(riding?.piggyback_rider == src)
+		return carrier
+
 /mob/living/carbon/pixel_rotate(angle)
 	if(notransform || !isturf(loc))
 		return
 	var/rotation_limit = (mobility_flags & MOBILITY_STAND) ? PIXEL_ROTATION_STANDING_LIMIT : PIXEL_ROTATION_FULL_TURN
-	if(buckled)
+	var/mob/living/carrier = get_piggyback_carrier()
+	if(carrier)
+		rotation_limit = PIXEL_ROTATION_FULL_TURN
+	else if(buckled)
 		if(buckled.buckled_pixel_rotation_limit)
 			rotation_limit = buckled.buckled_pixel_rotation_limit
 		else if(!isliving(buckled) || !buckled.GetComponent(/datum/component/riding))
@@ -160,7 +172,10 @@
 	// Refresh the cached self-image used by the field-of-view system.
 	update_vision_cone()
 	pixel_rotation = ((pixel_rotation + angle) % 360 + 360) % 360
-	is_shifted = TRUE
+	if(carrier)
+		carrier.update_vision_cone()
+	else
+		is_shifted = TRUE
 	on_pixel_pose_changed()
 
 /mob/living/proc/reset_pixel_rotation()
@@ -172,6 +187,8 @@
 	// Refresh the cached self-image used by the field-of-view system.
 	update_vision_cone()
 	pixel_rotation = 0
+	var/mob/living/carrier = get_piggyback_carrier()
+	carrier?.update_vision_cone()
 	on_pixel_pose_changed()
 
 /client

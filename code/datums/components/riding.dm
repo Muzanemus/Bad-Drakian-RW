@@ -533,6 +533,7 @@
 	if(piggyback_rider == M)
 		UnregisterSignal(M, COMSIG_ATOM_DIR_CHANGE)
 		remove_verb(M, /mob/living/proc/switch_piggyback_position)
+		M.reset_pixel_rotation()
 		piggyback_rider = null
 		piggyback_in_front = FALSE
 		H.layer = MOB_LAYER
