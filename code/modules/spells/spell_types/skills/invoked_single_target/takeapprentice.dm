@@ -1,12 +1,7 @@
-// A skill, currently meant to be for towner towner (excluding towner, the more freeform role atm)
-// Allows you to take on an apprentice, giving them one of the skill gating traits
-// And giving them Novice in corresponding skills. 
-// Meant to be used once per round per character. Cannot have more than one apprentice per character.
-// Encourage people to encourage w/ towners to get skills and give them a point of leverage.
 /obj/effect/proc_holder/spell/invoked/takeapprentice
 	name = "Take Apprentice"
-	desc = "You can take on an apprentice, giving them a trait and Novice in corresponding skills. You can only have one apprentice and you cannot take someone who already have a mentor as your apprentice. \n\
-	Should your apprentice disappears completely (e.g. leaving the round), you may take on another apprentice."
+	desc = "Teach one apprentice a trait and bring the corresponding skills up to Novice. Combat classes and anyone who already has a mentor are ineligible. \n\
+	If your apprentice leaves the round, you may take on another."
 	overlay_state = "craft_buff"
 	releasedrain = 50
 	chargedrain = 0
@@ -65,43 +60,67 @@
 		)
 	)
 
-/obj/effect/proc_holder/spell/invoked/takeapprentice/cast(list/targets, mob/user = usr)
-	. = ..()
-	var/list/choices = list()
-	var/mob/living/L = targets[1]
+/obj/effect/proc_holder/spell/invoked/takeapprentice/proc/can_take_apprentice(mob/user, mob/living/target)
+	if(!isliving(target) || QDELETED(user) || QDELETED(target))
+		return FALSE
 	if(user.get_apprentice())
 		to_chat(user, span_warning("You already have an apprentice and cannot take another."))
-		revert_cast()
-		return
-	if(L.get_mentor())
-		to_chat(user, span_warning("[L.name] already has a mentor and cannot take another."))
-		revert_cast()
-		return
-	if(user == L)
+		return FALSE
+	if(target.get_mentor())
+		to_chat(user, span_warning("[target.name] already has a mentor and cannot take another."))
+		return FALSE
+	if(user == target)
 		to_chat(user, span_warning("You cannot take yourself as an apprentice."))
+		return FALSE
+
+	// Transformed characters may keep their role only on their original body.
+	var/mob/living/role_body = target.get_real_body() || target
+	var/datum/job/job = SSjob.GetJob(role_body.job)
+	var/datum/migrant_role/migrant = MIGRANT_ROLE(role_body.migrant_type)
+	// Outfit prompts can delay advjob even after the class menu closes.
+	if(role_body.advsetup || (!role_body.advjob && (length(job?.advclass_cat_rolls) || length(migrant?.advclass_cat_rolls))))
+		to_chat(user, span_warning("[target.name] must finish choosing a class before becoming an apprentice."))
+		return FALSE
+	var/datum/advclass/subclass = role_body.advjob ? SSrole_class_handler.get_advclass_by_name(role_body.advjob) : null
+	if(job?.combat_role || migrant?.combat_role || subclass?.combat_role)
+		to_chat(user, span_warning("You cannot take someone with a combat class as an apprentice."))
+		return FALSE
+	return TRUE
+
+/obj/effect/proc_holder/spell/invoked/takeapprentice/proc/offer_apprenticeship(mob/user, mob/living/target, list/choices)
+	var/chosen_trait = input(user, "Choose a trait for [target.name] to learn.", "IMPART YOUR KNOWLEDGE") as null|anything in choices
+	if(!chosen_trait || QDELETED(target))
+		return
+	if(alert(target, "[user.name] is offering to take you as an apprentice, teaching you the basics of being a [chosen_trait]. Do you accept?", "Apprenticeship", "SERVE AND LEARN", "I REFUSE") != "SERVE AND LEARN")
+		to_chat(user, span_warning("[target.name] has declined your offer to take them as an apprentice."))
+		return
+	return chosen_trait
+
+/obj/effect/proc_holder/spell/invoked/takeapprentice/cast(list/targets, mob/user = usr)
+	. = ..()
+	var/mob/living/target = targets[1]
+	if(!can_take_apprentice(user, target))
 		revert_cast()
 		return
-	for(var/i in traits_to_skills)
-		if(HAS_TRAIT(user, i) && !HAS_TRAIT(L, i))
-			choices += i
+
+	var/list/choices = list()
+	for(var/trait in traits_to_skills)
+		if(HAS_TRAIT(user, trait) && !HAS_TRAIT(target, trait))
+			choices += trait
 	if(!length(choices))
-		to_chat(user, span_warning("Somehow, you do not have any traits that [L.name] can learn."))
-		revert_cast()
-	var/chosen_trait = input(user, "Choose a trait for [L.name] to learn.", "IMPART YOUR KNOWLEDGE") as null|anything in choices
-	if(alert(L, "[user.name] is offering to take you as an apprentice, teaching you the basics of being a [chosen_trait]. Do you accept?", "Apprenticeship", "SERVE AND LEARN", "I REFUSE") == "I REFUSE")
-		// Daga Kotowaru
-		to_chat(user, span_warning("[L.name] has declined your offer to take them as an apprentice."))
+		to_chat(user, span_warning("You do not have any traits that [target.name] can learn."))
 		revert_cast()
 		return
-	if(!chosen_trait)
-		to_chat(user, span_warning("You must choose a trait for [L.name] to learn."))
+
+	var/chosen_trait = offer_apprenticeship(user, target, choices)
+	// Roles and existing bonds can change while either player is answering.
+	if(!chosen_trait || !can_take_apprentice(user, target))
 		revert_cast()
 		return
-	// Give the trait and skills.
-	ADD_TRAIT(L, chosen_trait, TRAIT_GENERIC)
+
+	ADD_TRAIT(target, chosen_trait, TRAIT_GENERIC)
+	target.set_mentor(user)
+	user.set_apprentice(target)
 	for(var/skill in traits_to_skills[chosen_trait])
-		// We can just skip the check because it only adjust up to 1 anyway
-		to_chat(L, span_greentext("[user] has taken you as an apprentice, teaching you the basics of being an [chosen_trait]."))
-		L.adjust_skillrank_up_to(skill, SKILL_LEVEL_NOVICE)
-		L.set_mentor(user)
-		user.set_apprentice(L)
+		target.adjust_skillrank_up_to(skill, SKILL_LEVEL_NOVICE)
+	to_chat(target, span_greentext("[user] has taken you as an apprentice, teaching you the basics of [chosen_trait]."))
