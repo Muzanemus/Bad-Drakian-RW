@@ -95,7 +95,10 @@
 
 	if(attacking_item.firefuel)
 		. = ..()
-		if(!.) //False/null if using the item as fuel. If true, we want to try smelt it so go onto next segment.
+		if(!.)
+			return
+		// Another prompt may have already loaded this item while we waited for Smelt.
+		if(QDELETED(src) || QDELETED(user) || QDELETED(attacking_item) || !user.is_holding(attacking_item) || !user.Adjacent(src))
 			return
 
 	if(attacking_item.smeltresult)
@@ -163,14 +166,15 @@
 
 /// Puts [smelting_item] inside to be smelted. Returns TRUE if it went in.
 /obj/machinery/light/rogue/smelter/proc/add_item(obj/item/smelting_item, mob/user)
-	if(!smelting_item)
+	if(QDELETED(smelting_item) || (smelting_item in contained_items))
 		return FALSE
 
 	if(length(contained_items) >= max_contained_items)
 		to_chat(user, span_warning("\The [smelting_item.name] can be smelted, but \the [src] is full."))
 		return FALSE
 
-	user.dropItemToGround(smelting_item)
+	if(!user.dropItemToGround(smelting_item) || QDELETED(smelting_item))
+		return FALSE
 	smelting_item.forceMove(src)
 	contained_items += smelting_item
 	contained_items[smelting_item] = roll_smelt_quality(user)
