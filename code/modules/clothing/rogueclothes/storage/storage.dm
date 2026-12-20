@@ -358,6 +358,48 @@
 	bloody_icon_state = "bodyblood"
 	component_type = /datum/component/storage/concrete/roguetown/backpack/arti
 
+/obj/item/storage/backpack/rogue/artibackpack/examine(mob/user)
+	. = ..()
+	var/datum/component/storage/storage = GetComponent(/datum/component/storage)
+	if(storage?.not_while_equipped)
+		. += span_notice("I need to take this backpack off to open it.")
+	else
+		. += span_notice("I can open this backpack while wearing it.")
+
+/obj/item/storage/backpack/rogue/artibackpack/get_mechanics_examine(mob/user)
+	. = ..()
+	var/datum/component/storage/storage = GetComponent(/datum/component/storage)
+	if(storage?.not_while_equipped)
+		. += span_info("Set the backpack down and use a bronze cog on it. Choose Install to allow opening it while worn. Below Master Engineering, a failed attempt costs the cog.")
+
+/obj/item/storage/backpack/rogue/artibackpack/attackby(obj/item/cog, mob/living/user, params)
+	if(!istype(cog, /obj/item/roguegear/bronze) || !isturf(loc))
+		return ..()
+	var/datum/component/storage/storage = GetComponent(/datum/component/storage)
+	if(!storage?.not_while_equipped)
+		return ..()
+
+	var/turf/work_site = loc
+	var/choice = tgui_alert(user, "Install the cog to open the backpack while worn? Below Master Engineering, you risk breaking the cog.", "Cooling Backpack", list("Store", "Install", "Cancel"))
+	if(QDELETED(src) || QDELETED(user) || QDELETED(cog) || loc != work_site || user.incapacitated() || !user.CanReach(src) || user.get_active_held_item() != cog)
+		return TRUE
+	if(choice == "Store")
+		return ..()
+	if(choice != "Install" || QDELETED(storage) || !storage.not_while_equipped)
+		return TRUE
+	var/datum/artificer_recipe/contraptions/coolingbackpack/recipe = locate() in GLOB.artificer_recipes
+	if(!recipe || !user.temporarilyRemoveItemFromInventory(cog))
+		return TRUE
+	qdel(cog)
+	if(recipe.failed_skill_check(user))
+		to_chat(user, span_warning("I break the cog trying to fit it to the clasp. The backpack is unharmed."))
+		return TRUE
+
+	storage.not_while_equipped = FALSE
+	playsound(src, 'sound/combat/hits/onmetal/sheet (2).ogg', 50, TRUE)
+	user.visible_message(span_notice("[user] fits a cog to the clasp of [src]."), span_notice("I fit the cog to [src]. It can now be opened while worn."))
+	return TRUE
+
 /obj/item/storage/backpack/rogue/artibackpack/engineer
 	name = "engineer's backpack"
 

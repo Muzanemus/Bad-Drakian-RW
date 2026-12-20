@@ -88,7 +88,6 @@
 	var/turf/front = get_turf(src)
 	S.set_up(1, 1, front)
 	S.start()
-	var/skill = user.get_skill_level(material.artrecipe.appro_skill)
 	if(material.artrecipe.progress == 100)
 		if(islist(material.artrecipe.created_item))
 			var/list/L = material.artrecipe.created_item
@@ -104,14 +103,13 @@
 		material = null
 		update_icon()
 		return
-	if(skill < material.artrecipe.skill_level)
-		if(prob(max(0, 25 - user.goodluck(2) - (skill * 2))))
-			to_chat(user, span_warning("Ah yes, my incompetence bears fruit."))
-			playsound(src,'sound/combat/hits/onwood/destroyfurniture.ogg', 100, FALSE)
-			user.mind.add_sleep_experience(material.artrecipe.appro_skill, (user.STAINT * material.artrecipe.skill_level)) // Getting exp for failing
-			qdel(material)
-			material = null
-			return
+	if(material.artrecipe.failed_skill_check(user))
+		to_chat(user, span_warning("Ah yes, my incompetence bears fruit."))
+		playsound(src,'sound/combat/hits/onwood/destroyfurniture.ogg', 100, FALSE)
+		user.mind.add_sleep_experience(material.artrecipe.appro_skill, (user.STAINT * material.artrecipe.skill_level)) // Getting exp for failing
+		qdel(material)
+		material = null
+		return
 	if(!material.artrecipe.hammered)
 		playsound(src, pick('sound/combat/hits/onwood/fence_hit1.ogg', 'sound/combat/hits/onwood/fence_hit2.ogg', 'sound/combat/hits/onwood/fence_hit3.ogg'), 100, FALSE)
 		material.artrecipe.advance(I, user)

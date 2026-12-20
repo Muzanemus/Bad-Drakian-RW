@@ -20,6 +20,10 @@
 // Small design rules for Artificer!
 // If you make any crafteable by the Artificer trough here make sure it interacts with Artificer Contraptions!
 
+/datum/artificer_recipe/proc/failed_skill_check(mob/living/user)
+	var/skill = user.get_skill_level(appro_skill)
+	return skill < skill_level && prob(max(0, 25 - user.goodluck(2) - (skill * 2)))
+
 /datum/artificer_recipe/proc/advance(obj/item/I, mob/user)
 	if(progress == 100)
 		return

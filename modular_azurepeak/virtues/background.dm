@@ -567,7 +567,7 @@
 /datum/virtue/background/granary
 	name = "Cunning Provisioner"
 	desc = "You worked the docks long enough to know which sacks of supplies would go unmissed. Between shifts, you learned to catch fish, butcher game for meat, and cook whatever you could bring home."
-	background_desc = "Both come with a cooling backpack. Chef is equipped with a variety of foods + pan for cooking (and a chef's knife). Fisher has a fishing rod, bait, and supplies for making fishing traps."
+	background_desc = "Both kits include a cooling backpack. Take it off to open it, or fit a bronze cog to open it while worn. Chef provides food, a pan and a chef's knife. Fisher provides a fishing rod, bait and supplies for making fish traps."
 	added_traits = list(TRAIT_HOMESTEAD_EXPERT)
 	added_skills = list(list(/datum/skill/craft/cooking, 3, 6),
 						list(/datum/skill/labor/fishing, 2, 6),
@@ -882,6 +882,7 @@
 
 //Cunning Provisioner
 /obj/item/storage/backpack/rogue/artibackpack/cunningchef
+	component_type = /datum/component/storage/concrete/roguetown/backpack/arti/provisioner
 	populate_contents = list(
 		/obj/item/reagent_containers/food/snacks/rogue/dough,
 		/obj/item/reagent_containers/food/snacks/rogue/dough,
@@ -897,6 +898,7 @@
 	)
 
 /obj/item/storage/backpack/rogue/artibackpack/cunningfish
+	component_type = /datum/component/storage/concrete/roguetown/backpack/arti/provisioner
 	populate_contents = list(
 		/obj/item/natural/worms,
 		/obj/item/natural/worms,
