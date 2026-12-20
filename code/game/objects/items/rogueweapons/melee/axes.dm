@@ -730,6 +730,7 @@
 	damfactor = 1.2
 
 /obj/item/rogueweapon/greataxe/poleaxe
+	associated_skill = /datum/skill/combat/polearms
 	possible_item_intents = POLEAXE_STOCK_INTENTS
 	gripped_intents = POLEAXE_STOCK_GRIPPED_INTENTS
 	name = "poleaxe"
@@ -806,7 +807,6 @@
 	minstr = 12
 	max_blade_int = 350
 	max_integrity = 150 // compensates for the potential of using it to parry without actually using blunt parry integrity loss
-	associated_skill = /datum/skill/combat/polearms // yes it is located in the axe folder and uses axe subtypes it is a polearm
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silver
 
@@ -828,7 +828,6 @@
 	minstr = 12
 	max_blade_int = 350
 	max_integrity = 150 // compensates for the potential of using it to parry without actually using blunt parry integrity loss
-	associated_skill = /datum/skill/combat/polearms // yes it is located in the axe folder and uses axe subtypes it is a polearm
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 
