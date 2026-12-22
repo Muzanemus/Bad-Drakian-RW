@@ -77,6 +77,9 @@
 		return FALSE
 	if(only_forced_audio && intentional)
 		return FALSE
+	// Forced voice cues still trigger pain effects, without a voice or scream text.
+	if(only_forced_audio && ismyconid(user))
+		return TRUE
 	if(targetted)
 		var/client/chooser = user.client
 		if(!chooser)
@@ -107,7 +110,9 @@
 				adjacentaction(user, target)
 		else if(requires_picker_target)
 			return FALSE
-	var/raw_msg = select_message_type(user, intentional)
+	// Keep Gronn's battle cry available as a visible challenge.
+	var/silent_warcry = key == "warcry" && ismyconid(user)
+	var/raw_msg = silent_warcry ? "raises their cap in silent defiance!" : select_message_type(user, intentional)
 	var/msg = raw_msg
 	if(params && message_param)
 		msg = select_param(user, params)
@@ -136,7 +141,7 @@
 		var/mob/living/L = user
 		pitch = L.get_emote_pitch()
 
-	var/sound/tmp_sound = get_sound(user)
+	var/sound/tmp_sound = silent_warcry ? null : get_sound(user)
 	if(!istype(tmp_sound))
 		tmp_sound = sound(get_sfx(tmp_sound))
 	tmp_sound.frequency = pitch
@@ -189,7 +194,7 @@
 		var/runechat_msg_to_use = null
 		if(show_runechat)
 			runechat_msg_to_use = runechat_msg ? runechat_msg : pre_color_msg
-		if(emote_type == EMOTE_AUDIBLE)
+		if(emote_type == EMOTE_AUDIBLE && !silent_warcry)
 			emotelocation.audible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, allow_unconscious = TRUE)
 		else
 			emotelocation.visible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, notification = notification)
@@ -328,6 +333,13 @@
 		return FALSE
 	if(is_type_in_typecache(user, mob_type_blacklist_typecache))
 		return FALSE
+	if(!only_forced_audio && ismyconid(user))
+		// Muffled variants are vocal. Some voice cues have no muffled variant.
+		if(message_muffled && key != "warcry")
+			return FALSE
+		switch(key)
+			if("whisper", "mumble", "choke", "gag", "breathgasp", "haltyell", "rage", "snore", "moan", "cry", "sexmoanlight", "sexmoanhvy", "psst")
+				return FALSE
 	if(status_check && !is_type_in_typecache(user, mob_type_ignore_stat_typecache))
 		// Let sleeping players emote intentionally without enabling unconscious automatic emotes.
 		var/sleeping_player_emote = intentional && user.stat == UNCONSCIOUS && user.IsSleeping()

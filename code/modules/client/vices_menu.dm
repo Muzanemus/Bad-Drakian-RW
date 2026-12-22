@@ -881,21 +881,36 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 /datum/preferences/proc/fix_duplicate_vices()
 	// Clear redundant racial flaws as well as duplicate vice slots.
-	var/innate_weakness = istype(pref_species) && (TRAIT_CRITICAL_WEAKNESS in pref_species.inherent_traits)
-	if(innate_weakness && istype(charflaw, /datum/charflaw/critweakness))
+	var/replace_first = FALSE
+	if(charflaw && vice_conflicts_with_species(charflaw.type, pref_species))
 		charflaw = null
 	var/list/seen_vices = list()
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
 		if(vice)
-			if(innate_weakness && istype(vice, /datum/charflaw/critweakness))
-				vars["vice[i]"] = (i == 1) ? new /datum/charflaw/eznoflaw() : null
+			if(vice_conflicts_with_species(vice.type, pref_species))
+				// Preserve the existing Critical Weakness fallback for Seelie and Dolls.
+				if(i == 1 && istype(vice, /datum/charflaw/critweakness))
+					vice1 = new /datum/charflaw/eznoflaw()
+					continue
+				if(i == 1 && customization_requires_first_vice)
+					replace_first = TRUE
+				vars["vice[i]"] = null
 				continue
 			if(vice.type in seen_vices)
 				// Duplicate found, clear this slot
 				vars["vice[i]"] = null
 			else
 				seen_vices += vice.type
+	if(replace_first)
+		// A mandatory vice cannot fund quirks or grant a free No Flaw.
+		for(var/i = 2 to customization_vice_slots)
+			if(vars["vice[i]"])
+				vice1 = vars["vice[i]"]
+				vars["vice[i]"] = null
+				return
+		// Never spend Triumphs automatically when the old vice no longer fits.
+		vice1 = new /datum/charflaw/randflaw()
 
 /datum/preferences/proc/generate_vices_html(mob/user, focus_vice = FALSE)
 	// Use same colors as main character creation menu

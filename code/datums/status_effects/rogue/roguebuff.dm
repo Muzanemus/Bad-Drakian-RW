@@ -710,7 +710,7 @@
 		animate(time = 2, color = "#00FF00")
 		animate(time = 2, color = "#0000FF")
 	var/list/wCount = owner.get_wounds()
-	if(owner.construct)
+	if(!owner.accepts_flesh_healing())
 		return
 	if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 		owner.set_blood_volume(min(owner.get_blood_volume()+healing_on_tick, BLOOD_VOLUME_NORMAL))
@@ -844,7 +844,7 @@
 	return TRUE
 
 /datum/status_effect/buff/campfire_stamina/tick()
-	if(owner.construct)
+	if(!owner.accepts_flesh_healing())
 		return
 	var/stamheal = healing_on_tick
 	if(!owner.cmode)
@@ -869,7 +869,7 @@
 /datum/status_effect/buff/campfire/tick()
 	if(owner.cmode)
 		return
-	if(owner.construct)
+	if(!owner.accepts_flesh_healing())
 		return
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue/campfire(get_turf(owner))
 	H.color = "#c7aa5c"
@@ -966,7 +966,7 @@
 		animate(time = 2, color = "#00FF00")
 		animate(time = 2, color = "#0000FF")
 	var/list/wCount = owner.get_wounds()
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			owner.set_blood_volume(min(owner.get_blood_volume()+(healing_on_tick * 0.5), BLOOD_VOLUME_NORMAL))
 		if(wCount.len > 0)
@@ -1027,7 +1027,7 @@
 /datum/status_effect/buff/bloodheal/tick()
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_blood(get_turf(owner))
 	H.color = "#FF0000"
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(skill_level >= SKILL_LEVEL_JOURNEYMAN)
 			if(owner.get_blood_volume() < BLOOD_VOLUME_SURVIVE)
 				owner.set_blood_volume(BLOOD_VOLUME_SURVIVE)
@@ -1072,7 +1072,7 @@
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	H.color = "#a5a5a5"
 	var/list/wCount = owner.get_wounds()
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			owner.set_blood_volume(min(owner.get_blood_volume() + (healing_on_tick + 10), BLOOD_VOLUME_NORMAL))
 		if(wCount.len > 0)
@@ -1121,7 +1121,7 @@
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/psyheal_rogue(get_turf(owner))
 	H.color = "#d3d3d3"
 	var/list/wCount = owner.get_wounds()
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(wCount.len > 0)
 			owner.heal_wounds(healing_on_tick * 1.75)
 			owner.update_damage_overlays()

@@ -41,6 +41,11 @@
 	preop_sound = 'sound/surgery/scalpel1.ogg'
 	success_sound = 'sound/surgery/organ2.ogg'
 
+/datum/surgery_step/amputate/validate_bodypart(mob/user, mob/living/carbon/target, obj/item/bodypart/bodypart, target_zone)
+	. = ..()
+	if(. && bodypart.body_zone == BODY_ZONE_HEAD && HAS_TRAIT(target, TRAIT_ENTCORE))
+		return FALSE
+
 /datum/surgery_step/amputate/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	display_results(user, target, span_notice("I begin to sever [target]'s [parse_zone(target_zone)]..."),
 		span_notice("[user] begins to sever [target]'s [parse_zone(target_zone)]!"),
@@ -48,9 +53,16 @@
 	return TRUE
 
 /datum/surgery_step/amputate/success(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
+	if(check_zone(target_zone) == BODY_ZONE_HEAD && HAS_TRAIT(target, TRAIT_ENTCORE))
+		return FALSE
 	display_results(user, target, span_notice("I sever [target]'s [parse_zone(target_zone)]."),
 		span_notice("[user] severs [target]'s [parse_zone(target_zone)]!"),
 		span_notice("[user] severs [target]'s [parse_zone(target_zone)]!"))
 	var/obj/item/bodypart/target_limb = target.get_bodypart(check_zone(target_zone))
 	target_limb?.drop_limb()
 	return TRUE
+
+/datum/surgery_step/amputate/failure(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent, success_prob)
+	if(check_zone(target_zone) == BODY_ZONE_HEAD && HAS_TRAIT(target, TRAIT_ENTCORE))
+		return FALSE
+	return ..()

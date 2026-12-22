@@ -56,7 +56,17 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /// Racial drawbacks cannot also fund the equivalent selectable vice.
 /proc/vice_conflicts_with_species(vice_type, datum/species/species)
-	return ispath(vice_type, /datum/charflaw/critweakness) && istype(species) && (TRAIT_CRITICAL_WEAKNESS in species.inherent_traits)
+	if(!istype(species))
+		return FALSE
+	if(ispath(vice_type, /datum/charflaw/mute))
+		return TRAIT_PERMAMUTE in species.inherent_traits
+	return ispath(vice_type, /datum/charflaw/critweakness) && (TRAIT_CRITICAL_WEAKNESS in species.inherent_traits)
+
+/proc/available_species_flaws(datum/species/species)
+	. = GLOB.character_flaws.Copy()
+	for(var/choice in GLOB.character_flaws)
+		if(vice_conflicts_with_species(GLOB.character_flaws[choice], species))
+			. -= choice
 
 /datum/charflaw
 	var/name
@@ -122,7 +132,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/randflaw/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	if(prob(50))
-		var/flawz = GLOB.character_flaws.Copy()
+		var/list/flawz = available_species_flaws(H.dna?.species)
 		var/charflaw = pick_n_take(flawz)
 		charflaw = GLOB.character_flaws[charflaw]
 		if((charflaw == type) || (charflaw == /datum/charflaw/noflaw))
@@ -151,7 +161,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/noflaw/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	if(H.get_triumphs() < NO_FLAW_TRIUMPH_COST)
-		var/flawz = GLOB.character_flaws.Copy()
+		var/list/flawz = available_species_flaws(H.dna?.species)
 		var/charflaw = pick_n_take(flawz)
 		charflaw = GLOB.character_flaws[charflaw]
 		if((charflaw == type) || (charflaw == /datum/charflaw/randflaw))

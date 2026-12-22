@@ -169,7 +169,7 @@
 
 		if("hairstyle")
 			var/obj/item/bodypart/original_head = guarded ? H.get_bodypart(BODY_ZONE_HEAD) : null
-			var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
+			var/datum/customizer_choice/bodypart_feature/hair/head/hair_choice = H.head_hair_choice()
 			var/list/valid_hairstyles = list()
 			for(var/hair_type in hair_choice.sprite_accessories)
 				var/datum/sprite_accessory/hair/head/hair = new hair_type()
@@ -178,7 +178,7 @@
 			var/new_style = input(H, "Choose your hairstyle", "Hair Styling") as null|anything in valid_hairstyles
 			if(QDELETED(session) || !session.is_valid(H))
 				return
-			if(new_style)
+			if(new_style && H.head_hair_choice() == hair_choice)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(guarded && head != original_head)
 					return

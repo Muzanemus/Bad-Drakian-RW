@@ -49,6 +49,9 @@
 			return
 	if(C.adjustable != CAN_CADJUST)
 		return
+	if(ismyconid(H) && ((toggled_open ? C.body_parts_covered : flags_open) & HEAD))
+		to_chat(user, span_warning("The crown leaves no room for [C]."))
+		return
 	if(toggled_open)	//We're open, so we'll close
 		toggle_closed(C)
 	else

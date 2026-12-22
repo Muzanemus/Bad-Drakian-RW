@@ -117,24 +117,26 @@
 
 /obj/structure/closet/dirthole/attack_hand(mob/living/user)
 	. = ..()
-	if(HAS_TRAIT(user, TRAIT_SOUL_EXAMINE))
-		var/atom/movable/coffin = src
-		for(var/mob/living/corpse in coffin)
-			if(!corpse.stat == DEAD)
-				to_chat(user, "That one hasn't truly passed on yet?!")
-				return
-			if(corpse.burialrited)
-				to_chat(user, "This grave has already been consecrated...")
-				return
-			else
-				to_chat(user, "I begin my burial rites...")
-				if(do_after(user, 50))
-					user.say("#Rest thy soul for all aeon within Necra's embrace!")
-					to_chat(user, "I have extracted a strand of luxthread, proof of passing.")
-					playsound(user, 'sound/misc/bellold.ogg', 20)
-					new /obj/item/soulthread((get_turf(user)))
-					corpse.burialrited = TRUE
-					record_round_statistic(STATS_GRAVES_CONSECRATED)
+	if(!HAS_TRAIT(user, TRAIT_SOUL_EXAMINE) || opened || stage != 4)
+		return
+	for(var/mob/living/corpse in get_interred_mobs())
+		if(corpse.stat != DEAD)
+			to_chat(user, "That one hasn't truly passed on yet?!")
+			return
+		if(corpse.burialrited)
+			to_chat(user, "This grave has already been consecrated...")
+			return
+		to_chat(user, "I begin my burial rites...")
+		if(!do_after(user, 5 SECONDS, target = src))
+			return
+		if(QDELETED(src) || opened || stage != 4 || QDELETED(corpse) || corpse.stat != DEAD || corpse.burialrited || !(corpse in get_interred_mobs()))
+			return
+		corpse.burialrited = TRUE
+		user.say("#Rest thy soul for all aeon within Necra's embrace!")
+		to_chat(user, "I have extracted a strand of luxthread, proof of passing.")
+		playsound(user, 'sound/misc/bellold.ogg', 20)
+		new /obj/item/soulthread(get_turf(user))
+		record_round_statistic(STATS_GRAVES_CONSECRATED)
 
 /// Every mob interred in this hole, including any sealed inside a coffin or shroud.
 /obj/structure/closet/dirthole/proc/get_interred_mobs()
@@ -317,6 +319,8 @@
 		if(ishuman(M))
 			var/mob/living/carbon/human/body = M
 			body.buried = TRUE
+			if(stage == 4 && HAS_TRAIT(body, TRAIT_ENTCORE))
+				body.apply_status_effect(/datum/status_effect/buff/ent_burial_regen, src)
 		if(user)
 			log_combat(user, M, "buried", src, "([M.stat == DEAD ? "DEAD" : "ALIVE"])", log_seen = FALSE)
 		else
@@ -327,6 +331,7 @@
 
 /obj/structure/closet/dirthole/dump_contents()
 	for(var/mob/living/carbon/human/body in get_interred_mobs())
+		body.remove_status_effect(/datum/status_effect/buff/ent_burial_regen)
 		// Funeral rites still apply after a body leaves the grave.
 		if(!body.funeral)
 			body.buried = FALSE

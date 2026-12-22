@@ -283,7 +283,7 @@
 		revert_cast(user)
 		return FALSE
 	for(var/mob/living/carbon/human/ally in view(1, user))
-		if(ally == user || ally.stat == DEAD || ally.construct)
+		if(ally == user || ally.stat == DEAD || !ally.accepts_flesh_healing())
 			continue
 		ally.apply_status_effect(/datum/status_effect/buff/campfire_stamina)
 		ally.add_stress(/datum/stressevent/campfire)

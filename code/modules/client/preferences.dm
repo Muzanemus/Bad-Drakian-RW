@@ -224,7 +224,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/get_vice_points()
 	var/points = 0
 	for(var/i = 1 to customization_vice_slots)
-		if(vars["vice[i]"])
+		var/datum/charflaw/vice = vars["vice[i]"]
+		if(vice && !vice_conflicts_with_species(vice.type, pref_species))
 			points++
 	return points
 
@@ -233,7 +234,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/points = 0
 	for(var/i in (customization_requires_first_vice ? 2 : 1) to customization_vice_slots)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice && vice.fits_prosthetic_preferences(src))
+		if(vice && !vice_conflicts_with_species(vice.type, pref_species) && vice.fits_prosthetic_preferences(src))
 			points += vice.point_value
 	return points
 
@@ -3217,10 +3218,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					dnr_pref = !dnr_pref
 
 				if("charflaw")
-					var/list/coom = GLOB.character_flaws.Copy()
-					for(var/choice in coom.Copy())
-						if(vice_conflicts_with_species(coom[choice], pref_species))
-							coom -= choice
+					var/list/coom = available_species_flaws(pref_species)
 					var/result = tgui_input_list(user, "What burden will you bear?", "FLAWS",coom)
 					if(result)
 						result = coom[result]
@@ -3326,10 +3324,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 				if("charflaw")
 					var/selectedflaw
-					var/list/available_flaws = GLOB.character_flaws.Copy()
-					for(var/choice in available_flaws.Copy())
-						if(vice_conflicts_with_species(available_flaws[choice], pref_species))
-							available_flaws -= choice
+					var/list/available_flaws = available_species_flaws(pref_species)
 					selectedflaw = tgui_input_list(user, "Choose your character's flaw:", "FLAWS", available_flaws)
 					if(selectedflaw)
 						if(vice_conflicts_with_species(GLOB.character_flaws[selectedflaw], pref_species))

@@ -24,6 +24,8 @@
 /datum/outfit/job/roguetown/adventurer/refugee/pre_equip(mob/living/carbon/human/H)
 	..()
 	var/list/paths = list("Refugee (Default)", "Conclave Dropout (Hierophant)", "Desert Ascetic (Pontifex)", "Abandoned Diviner (Vizier)")
+	if(ismyconid(H))
+		paths -= list("Conclave Dropout (Hierophant)", "Abandoned Diviner (Vizier)")
 	var/path = input(H, "Choose your past.", "WHAT DID WAR TAKE FROM YOU?") as anything in paths
 
 	backr = /obj/item/storage/backpack/rogue/satchel

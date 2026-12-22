@@ -53,7 +53,7 @@
 	H.color = outline_colour
 	do_sprite_shake(owner, 3, 3, 15, 1)
 
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			owner.set_blood_volume(min(owner.get_blood_volume() + healing_strength, BLOOD_VOLUME_NORMAL))
 
@@ -130,7 +130,7 @@
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	H.color = effect_colour
 
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			owner.set_blood_volume(min(owner.get_blood_volume() + healing_strength, BLOOD_VOLUME_NORMAL))
 

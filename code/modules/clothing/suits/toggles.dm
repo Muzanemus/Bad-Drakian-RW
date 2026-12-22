@@ -9,6 +9,9 @@
 /obj/item/clothing/attack_right(mob/user)
 	. = ..()
 	if(adjustable && is_worn_or_stored_by(user))
+		if(ismyconid(user) && !(body_parts_covered & HEAD) && (initial(body_parts_covered) & HEAD))
+			to_chat(user, span_warning("My crown leaves no room for [src]."))
+			return
 		AdjustClothes(user)
 	if(hoodtype)
 		ToggleHood(user)
@@ -80,6 +83,10 @@
 			return
 		else
 			RemoveHood() // Correct state if mismatched.
+
+	if(ismyconid(H))
+		to_chat(H, span_warning("My crown leaves no room for a hood."))
+		return
 
 	// Make hood go UP
 	var/is_worn_correctly = ((slot_flags & ITEM_SLOT_ARMOR) && H.wear_armor == src) || ((slot_flags & ITEM_SLOT_CLOAK) && H.cloak == src)

@@ -7,6 +7,8 @@
 
 /datum/sprite_accessory/snout/New()
 	. = ..()
+	if(!length(relevant_layers)) // A single finished state has no layered nose mask.
+		return
 	var/static/nose_masks = 'icons/mob/sprite_accessory/snouts/snout_noses.dmi'
 	// These datums are built before the shared icon-state cache is initialized.
 	var/static/list/nose_mask_states

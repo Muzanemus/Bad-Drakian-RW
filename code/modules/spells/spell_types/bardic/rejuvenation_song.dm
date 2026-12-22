@@ -54,7 +54,7 @@
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	H.color = "#660759"
 	var/list/wCount = owner.get_wounds()
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			owner.set_blood_volume(min(owner.get_blood_volume() + (healing_on_tick + 1), BLOOD_VOLUME_NORMAL))
 		if(wCount.len > 0)

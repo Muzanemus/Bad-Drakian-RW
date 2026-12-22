@@ -57,7 +57,7 @@
 			occupants -= W
 			continue
 
-		if(L.has_status_effect(/datum/status_effect/buff/healing/bed_rest))
+		if(HAS_TRAIT(L, TRAIT_ENTCORE) || L.has_status_effect(/datum/status_effect/buff/healing/bed_rest))
 			continue
 
 		var/current_oxy = L.getOxyLoss()
@@ -96,7 +96,7 @@
 	icon_state = "eorabed"
 
 /datum/status_effect/buff/healing/bed_rest/tick()
-	if(!owner || owner.stat == DEAD)
+	if(!owner || owner.stat == DEAD || HAS_TRAIT(owner, TRAIT_ENTCORE))
 		return
 	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	H.color = outline_colour

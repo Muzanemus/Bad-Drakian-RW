@@ -36,6 +36,9 @@
 	preop_sound = 'sound/surgery/scalpel1.ogg'
 	success_sound = 'sound/surgery/scalpel2.ogg'
 
+/datum/surgery_step/cutvein/validate_target(mob/user, mob/living/target, target_zone, datum/intent/intent)
+	return ..() && !ismyconid(target)
+
 /datum/surgery_step/cutvein/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	display_results(user, target, span_notice("I begin to cut [target]'s vein on [parse_zone(target_zone)]..."),
 		span_notice("[user] begins to cut [target]'s vein on [parse_zone(target_zone)]."),

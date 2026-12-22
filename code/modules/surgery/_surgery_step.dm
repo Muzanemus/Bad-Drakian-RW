@@ -191,6 +191,9 @@
 	// Ooze tissue needs no sawing. Only apply this to surgery, not actual wounds.
 	if(isooze(bodypart.owner))
 		bodypart_flags |= SURGERY_BROKEN
+	// Soft fungal tissue accepts an incision without bleeding or sawing.
+	if(ismyconid(bodypart.owner) && bodypart.is_organic_limb() && !bodypart.skeletonized)
+		bodypart_flags |= SURGERY_BLOODY | SURGERY_BROKEN
 	if((surgery_flags & bodypart_flags) != surgery_flags)
 		return FALSE
 	if((surgery_flags_blocked & bodypart_flags))

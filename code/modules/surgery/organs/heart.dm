@@ -97,6 +97,8 @@
 
 /obj/item/organ/heart/prepare_eat(mob/living/carbon/human/user)
 	var/obj/item/reagent_containers/food/snacks/organ/S = ..()
+	if(icon == 'icons/mob/species/grovekin/organs.dmi')
+		S.icon = 'icons/obj/surgery.dmi'
 	S.icon_state = "heart-off"
 	var/nothing = FALSE
 /*	if(user.mind)

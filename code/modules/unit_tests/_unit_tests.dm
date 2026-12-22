@@ -98,6 +98,7 @@
 #include "create_and_destroy.dm"
 #include "familiars.dm"
 #include "focus_only_tests.dm"
+#include "grovekin.dm"
 #include "harddels.dm"
 #include "horse_taur.dm"
 #include "mountable_climb_clicks.dm"

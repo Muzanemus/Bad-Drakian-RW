@@ -203,6 +203,8 @@
 						to_chat(usr, "<a href='?src=[REF(M)];task=open_language_menu;'>Language Menu</a>")
 					to_chat(usr, "*----*")
 		for(var/X in GLOB.roguetraits)
+			if(X == TRAIT_BLOODLOSS_IMMUNE && HAS_TRAIT(owner, TRAIT_ENTCORE))
+				continue
 			if(HAS_TRAIT(owner, X))
 				to_chat(usr, "[X] - <span class='info'>[GLOB.roguetraits[X]]</span>")
 				ht = TRUE

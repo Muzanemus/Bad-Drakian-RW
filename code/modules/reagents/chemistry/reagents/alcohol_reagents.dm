@@ -35,7 +35,14 @@ All effects don't start immediately, but rather get worse over time; the rate is
 91-100: Dangerously toxic - swift death
 */
 
+/datum/reagent/consumable/ethanol/on_mob_metabolize(mob/living/L)
+	. = ..()
+	if(boozepwr > 0 && ismyconid(L))
+		to_chat(L, span_warning("Alcohol burns through my flesh!"))
+
 /datum/reagent/consumable/ethanol/on_mob_life(mob/living/carbon/C)
+	if(boozepwr > 0 && ismyconid(C))
+		C.adjustToxLoss(boozepwr * 0.01, FALSE)
 	if(C.drunkenness < volume * boozepwr * ALCOHOL_THRESHOLD_MODIFIER || boozepwr < 0)
 		var/booze_power = boozepwr
 		C.drunkenness = max((C.drunkenness + (sqrt(volume) * booze_power * ALCOHOL_RATE)), 0) //Volume, power, and server alcohol rate effect how quickly one gets drunk

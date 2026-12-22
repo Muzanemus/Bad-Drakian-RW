@@ -135,11 +135,15 @@
 	if(world.time < next_limb_regrowth)
 		return
 	next_limb_regrowth = world.time + 30 SECONDS
-	if(carbon_owner.nutrition <= 150)
+	var/fungal = ismyconid(carbon_owner)
+	if(!fungal && carbon_owner.nutrition <= 150)
 		return
 	for(var/zone in carbon_owner.limb_regrowth_zones())
 		if(carbon_owner.regrow_missing_limb(zone))
-			carbon_owner.adjust_nutrition(-150)
+			if(fungal)
+				carbon_owner.apply_status_effect(/datum/status_effect/debuff/myconid_regrow)
+			else
+				carbon_owner.adjust_nutrition(-150)
 			break
 
 /datum/status_effect/incapacitating/sleeping/on_remove()

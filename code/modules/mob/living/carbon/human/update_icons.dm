@@ -1753,8 +1753,8 @@ There are several things that need to be remembered:
 
 	if(!skin_armor)
 		return
-	// Impure skin provides protection without a worn sprite.
-	if(!skin_armor.icon_state && istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/impure))
+	// Some natural armour has no separate worn sprite.
+	if(!skin_armor.icon_state && (ismyconid(src) || istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/impure)))
 		return
 
 	var/armor_icon = skin_armor.icon

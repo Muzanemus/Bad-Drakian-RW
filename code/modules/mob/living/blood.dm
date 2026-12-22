@@ -164,7 +164,8 @@
 
 	//Effects of bloodloss - only if we're actually alive, though
 	if (stat != DEAD)
-		if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
+		var/bleeds_sap = HAS_TRAIT(src, TRAIT_ENTCORE)
+		if((bleeds_sap || !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 			var/current_bleeding_tier
 			switch(blood_volume)
 				if(BLOOD_VOLUME_SAFE to INFINITY)
@@ -183,7 +184,7 @@
 					if(prob(3))
 						blur_eyes(6)
 						to_chat(src, span_warning("I feel faint."))
-					if(prob(3) && !HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+					if(!bleeds_sap && prob(3) && !HAS_TRAIT(src, TRAIT_JOURNEYS_END))
 						Unconscious(rand(5 SECONDS,10 SECONDS))
 						to_chat(src, span_warning("I feel drained."))
 				else
@@ -242,7 +243,7 @@
 							remove_status_effect(/datum/status_effect/debuff/bleeding)
 							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
 
-			if(blood_volume <= BLOOD_VOLUME_BAD)
+			if(!bleeds_sap && blood_volume <= BLOOD_VOLUME_BAD)
 				adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
 				if(world.time >= last_gasp)
 					last_gasp = world.time + rand(3 SECONDS, 9 SECONDS)
@@ -590,7 +591,7 @@
 	if(gaspnoise)
 		playsound(get_turf(src), gaspnoise, 90, FALSE)
 
-/// Used after deadite revival restores the body's blood supply.
+/// Clear both normal and Journey's End tiers after revival or becoming bloodless.
 /mob/living/carbon/proc/clear_blood_loss_effects()
 	bleeding_tier = 0
 	remove_status_effect(/datum/status_effect/debuff/bleeding)

@@ -133,6 +133,9 @@
 /obj/item/bodypart/proc/get_specific_markings_overlays(list/specific_markings, aux = FALSE, mob/living/carbon/human/human_owner, override_color, image/raised_skin, base_layer = -BODYPARTS_LAYER)
 	var/list/appearance_list = list()
 	var/specific_layer = aux ? -aux_layer : base_layer
+	if(specific_layer == -BODYPARTS_LAYER && HAS_TRAIT(human_owner, TRAIT_ENTCORE))
+		// Keep growths above limbs crossing the torso and below the veil.
+		specific_layer = -BODY_ADJ_LAYER + 0.1
 	var/specific_render_zone = aux ? aux_zone : body_zone
 	var/static/list/raised_marking_icons = list()
 	for(var/key in specific_markings)
@@ -396,6 +399,21 @@
 
 	if(!brute && !burn && !stamina)
 		return FALSE
+
+	// Pass excess damage across the heartwood once, after armour and reductions.
+	if(owner && (body_zone == BODY_ZONE_CHEST || body_zone == BODY_ZONE_HEAD) && HAS_TRAIT(owner, TRAIT_ENTCORE))
+		var/extra_brute = max(0, brute - max(0, max_damage - brute_dam))
+		var/extra_burn = max(0, burn - max(0, max_damage - burn_dam))
+		if(extra_brute || extra_burn)
+			var/obj/item/bodypart/other = owner.get_bodypart(body_zone == BODY_ZONE_CHEST ? BODY_ZONE_HEAD : BODY_ZONE_CHEST)
+			if(other && (!required_status || other.status == required_status))
+				other.update_HP()
+				other.brute_dam = min(other.max_damage, other.brute_dam + extra_brute)
+				other.burn_dam = min(other.max_damage, other.burn_dam + extra_burn)
+				other.consider_processing()
+				other.update_disabled()
+				. = other.update_bodypart_damage_state()
+				owner.mark_zone_selector_hud_dirty()
 
 	//cap at maxdamage
 	if(brute_dam + brute > max_damage)
@@ -740,6 +758,16 @@
 		if(is_organic)
 			if(should_draw_greyscale)
 				limb.icon = species_icon
+				// These bodies lack skeletal states. Match their normal clothing fit.
+				if(skeletonized)
+					if(species_icon == 'icons/mob/species/grovekin/floran_male.dmi')
+						limb.icon = 'icons/roguetown/mob/bodies/m/mt.dmi'
+					else if(species_icon == 'icons/mob/species/grovekin/floran_female.dmi')
+						limb.icon = 'icons/roguetown/mob/bodies/f/fm.dmi'
+					else if(species_icon == 'icons/mob/species/grovekin/myconid_male.dmi')
+						limb.icon = 'icons/roguetown/mob/bodies/m/md.dmi'
+					else if(species_icon == 'icons/mob/species/grovekin/myconid_female.dmi')
+						limb.icon = 'icons/roguetown/mob/bodies/f/fd.dmi'
 				if(use_digitigrade)
 					limb.icon_state = "digitigrade_[use_digitigrade]_[body_zone]"
 				else

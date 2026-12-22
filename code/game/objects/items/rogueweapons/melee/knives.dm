@@ -1123,7 +1123,7 @@
 
 			switch(chosen)
 				if("hairstyle")
-					var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
+					var/datum/customizer_choice/bodypart_feature/hair/head/hair_choice = H.head_hair_choice()
 					var/list/valid_hairstyles = list()
 					for(var/hair_type in hair_choice.sprite_accessories)
 						var/datum/sprite_accessory/hair/head/hair = new hair_type()
@@ -1134,6 +1134,8 @@
 						user.visible_message(span_notice("[user] begins styling [H]'s hair..."), span_notice("You begin styling [H == user ? "your" : "[H]'s"] hair..."))
 						if(!do_after(user, 30 SECONDS, target = H))
 							to_chat(user, span_warning("The styling was interrupted!"))
+							return
+						if(QDELETED(H) || H.head_hair_choice() != hair_choice)
 							return
 
 						var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -1224,7 +1226,7 @@
 
 			switch(chosen)
 				if("hairstyle")
-					var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
+					var/datum/customizer_choice/bodypart_feature/hair/head/hair_choice = H.head_hair_choice()
 					var/list/valid_hairstyles = list()
 					for(var/hair_type in hair_choice.sprite_accessories)
 						var/datum/sprite_accessory/hair/head/hair = new hair_type()
@@ -1235,6 +1237,8 @@
 						user.visible_message(span_notice("[user] begins styling [H]'s hair..."), span_notice("You begin styling [H == user ? "your" : "[H]'s"] hair..."))
 						if(!do_after(user, 60 SECONDS, target = H))
 							to_chat(user, span_warning("The styling was interrupted!"))
+							return
+						if(QDELETED(H) || H.head_hair_choice() != hair_choice)
 							return
 
 						var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)

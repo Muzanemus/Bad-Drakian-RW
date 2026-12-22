@@ -314,8 +314,9 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 					if(C.armor)
 						if(C.armor.slash == 0 && C.armor.stab == 0 && C.armor.blunt == 0 && C.armor.piercing == 0)	//No armor but there's an armor datum. Useless for Assess, so we skip it.
 							continue
-					if(C.body_parts_covered_dynamic)
-						readable_coverage = body_parts_covered2organ_names(C.body_parts_covered_dynamic, verbose = TRUE)
+					var/garment_coverage = effective_head_coverage(C, C.body_parts_covered_dynamic)
+					if(garment_coverage)
+						readable_coverage = body_parts_covered2organ_names(garment_coverage, verbose = TRUE)
 
 					if(length(C.prevent_crits) && (is_normal || is_smart))
 						for(var/critzone in C.prevent_crits)

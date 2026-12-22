@@ -154,6 +154,7 @@
 
 /datum/advclass/slaver/slave/arcyne
 	name = "Arcyne Slave"
+	disallowed_races = list(/datum/species/floran/myconid)
 	tutorial = "An unlucky slave, captured from their home, moved to the Zybantines and trained for slave labor and obediency, for long enough to where you can only faintly remember who you were before... You are now being transported from the deserts to harsher lands to be sold."
 	outfit = /datum/outfit/job/roguetown/slaver/slave/arcyne
 	traits_applied = list(TRAIT_GOODLOVER, TRAIT_ARCYNE_T3, TRAIT_OUTLANDER)

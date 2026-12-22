@@ -639,7 +639,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 
 /datum/species/proc/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
-	if(natural_armor_type && ishuman(C) && istype(C.skin_armor, natural_armor_type))
+	if(natural_armor_type && ishuman(C) && istype(C.skin_armor, natural_armor_type) && !(ismyconid(C) && istype(new_species, /datum/species/floran/myconid)))
 		QDEL_NULL(C.skin_armor)
 	if(C.dna.species.exotic_bloodtype)
 		C.dna.blood_type = random_blood_type()
@@ -1188,6 +1188,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //			else
 //				H.remove_movespeed_modifier(MOVESPEED_ID_HUNGRY)
 
+	update_needs(H)
+
+/datum/species/proc/update_needs(mob/living/carbon/human/H)
 	switch(H.nutrition)
 //		if(NUTRITION_LEVEL_FAT to INFINITY) //currently disabled/999999 define
 //			if(H.energy >= H.max_energy)

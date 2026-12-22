@@ -26,14 +26,19 @@
 	return TRUE
 
 /datum/surgery_step/incise/success(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
-	display_results(user, target, span_notice("Blood pools around the incision in [target]'s [parse_zone(target_zone)]."),
-		span_notice("Blood pools around the incision in [target]'s [parse_zone(target_zone)]."))
+	var/incision_type = /datum/wound/slash/incision
+	if(ismyconid(target))
+		incision_type = /datum/wound/slash/incision/myconid
+		display_results(user, target, span_notice("I open the fungal tissue."), span_notice("[user] opens the fungal tissue."))
+	else
+		display_results(user, target, span_notice("Blood pools around the incision in [target]'s [parse_zone(target_zone)]."),
+			span_notice("Blood pools around the incision in [target]'s [parse_zone(target_zone)]."))
 	var/obj/item/bodypart/gotten_part = target.get_bodypart(check_zone(target_zone))
 	if(gotten_part)
 		if(target.has_status_effect(/datum/status_effect/debuff/deadite_grace))
 			target.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
 			display_results(user, target, span_necrosis("[target] seizes violently as their rotting frame locks up in a grisly spasm!"), span_necrosis("[target] seizes violently as their rotting frame locks up in a grisly spasm!"))
-		gotten_part.add_wound(/datum/wound/slash/incision)
+		gotten_part.add_wound(incision_type)
 	return TRUE
 
 /// Clamping

@@ -35,7 +35,10 @@ Balloon Alert / Floating Text defines
 
 
 //used in various places
+#define RACES_GROVEKIN /datum/species/floran/ent, /datum/species/floran/florans, /datum/species/floran/myconid
+
 #define ALL_RACES_TYPES list(\
+	RACES_GROVEKIN,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -111,6 +114,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/ooze,\
 
 #define RACES_BREATHE list(\
+	/datum/species/floran/florans,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -138,6 +142,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/seelie,\
 )
 #define ALL_BUT_BLOODLESS list(\
+	/datum/species/floran/florans, /datum/species/floran/ent,\
 	/datum/species/ooze,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
@@ -168,6 +173,7 @@ Balloon Alert / Floating Text defines
 )
 
 #define ALL_BUT_BLOODLESS_DWARF list(\
+	/datum/species/floran/florans, /datum/species/floran/ent,\
 	/datum/species/ooze,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
@@ -216,9 +222,9 @@ Balloon Alert / Floating Text defines
 
 #define NO_COMBAT_RACES list(/datum/species/seelie)
 
-#define RACES_ALL_KINDS list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE)	//Truely no restrictions
+#define RACES_ALL_KINDS list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, RACES_GROVEKIN)	//Truely no restrictions
 
-#define ACCEPTED_RACES list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE)
+#define ACCEPTED_RACES list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, RACES_GROVEKIN)
 
 #define RACES_NO_CONSTRUCT list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED)
 
@@ -252,6 +258,7 @@ Balloon Alert / Floating Text defines
 )
 
 #define CLOTHED_RACE_PATHS \
+	RACES_GROVEKIN,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -287,6 +294,7 @@ Balloon Alert / Floating Text defines
 #define COLLAR_RACES_TYPES list(CLOTHED_RACE_PATHS, COLLAR_EXTRA_RACE_PATHS)
 // Non-dwarf non-kobold non-goblin mostly
 #define NON_DWARVEN_RACE_TYPES list(\
+	/datum/species/floran/florans, /datum/species/floran/ent,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -314,6 +322,7 @@ Balloon Alert / Floating Text defines
 )
 // Non-elf non-dwarf non-kobold non-goblin mostly
 #define HUMANLIKE_RACE_TYPES list(\
+	/datum/species/floran/florans, /datum/species/floran/ent,\
 	/datum/species/human/northern,\
 	/datum/species/tieberian,\
 	/datum/species/aasimar,\

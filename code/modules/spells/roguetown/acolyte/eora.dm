@@ -1114,7 +1114,7 @@
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/crimson/apply_effects(mob/living/carbon/eater)
 	var/list/wCount = eater.get_wounds()
-	if(!eater.construct && !(eater.mob_biotypes & MOB_UNDEAD))
+	if(eater.accepts_flesh_healing() && !(eater.mob_biotypes & MOB_UNDEAD))
 		var/current_brute_loss = eater.getBruteLoss()
 		blood_loss += (eater.get_blood_volume() * 0.06)
 		if(wCount.len > 0)
@@ -1142,7 +1142,7 @@
 		return
 	var/mob/living/carbon/human/eater = M
 	var/list/wCount = eater.get_wounds()
-	if(!eater.construct && !(eater.mob_biotypes & MOB_UNDEAD))
+	if(eater.accepts_flesh_healing() && !(eater.mob_biotypes & MOB_UNDEAD))
 		var/current_brute_loss = eater.getBruteLoss()
 		blood_loss += (user.get_blood_volume() * 0.08)
 		if(wCount.len > 0)

@@ -57,6 +57,10 @@
 		if(STAMINA)
 			return adjustStaminaLoss(damage)
 
+/// Heartwood shares metal constructs' healing restrictions without their repair mechanics.
+/mob/living/proc/accepts_flesh_healing()
+	return !construct && !HAS_TRAIT(src, TRAIT_ENTCORE)
+
 /mob/living/proc/get_damage_amount(damagetype = BRUTE)
 	switch(damagetype)
 		if(BRUTE)

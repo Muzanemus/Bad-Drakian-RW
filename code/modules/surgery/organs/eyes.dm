@@ -41,7 +41,7 @@
 
 /obj/item/organ/eyes/update_overlays()
 	. = ..()
-	if(eye_color && icon_state == "eyeball" && !istype(src, /obj/item/organ/eyes/ooze))
+	if(eye_color && (icon_state == "eyeball" || icon == 'icons/mob/species/grovekin/organs.dmi') && !istype(src, /obj/item/organ/eyes/ooze))
 		var/mutable_appearance/iris_overlay = mutable_appearance(src.icon, "eyeball-iris")
 		iris_overlay.color = "#" + eye_color
 		. += iris_overlay

@@ -92,7 +92,7 @@
 		C.visible_message(span_danger("<B>The [src.name] is [pick("torn off", "sundered", "severed", "separated", "unsewn")]!</B>"))
 
 	var/obj/item/bodypart/affecting = C.get_bodypart(BODY_ZONE_CHEST)
-	if(affecting && dismember_wound && !isooze(C)) //OV EDIT - Oozes don't get wounds left behind when bits fall off
+	if(affecting && dismember_wound && !isooze(C) && !ismyconid(C)) //OV EDIT - Oozes don't get wounds left behind when bits fall off
 		affecting.add_wound(dismember_wound)
 	else if(affecting && dismember_wound && isooze(C))
 		C.visible_message(span_danger("[C]'s wound closes rapidly to stem the flow of plasm."))
@@ -431,7 +431,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C) && status != BODYPART_ROBOTIC)
+	if((isooze(C) || ismyconid(C)) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -454,7 +454,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C) && status != BODYPART_ROBOTIC)
+	if((isooze(C) || ismyconid(C)) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -476,7 +476,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C) && status != BODYPART_ROBOTIC)
+	if((isooze(C) || ismyconid(C)) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -494,7 +494,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C) && status != BODYPART_ROBOTIC)
+	if((isooze(C) || ismyconid(C)) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)

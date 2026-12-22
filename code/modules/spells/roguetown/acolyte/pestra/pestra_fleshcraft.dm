@@ -389,14 +389,14 @@
 	return TRUE
 
 /proc/fleshcraft_change_head_hair(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
-	var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
+	var/datum/customizer_choice/bodypart_feature/hair/head/hair_choice = H.head_hair_choice()
 	var/list/valid_hairstyles = list()
 	for(var/hair_type in hair_choice.sprite_accessories)
 		var/datum/sprite_accessory/hair/head/hair = new hair_type()
 		valid_hairstyles[hair.name] = hair_type
 
 	var/new_style = input(chooser, "Choose hairstyle for [H]", "Hair Styling") as null|anything in valid_hairstyles
-	if(!new_style)
+	if(!new_style || QDELETED(H) || H.head_hair_choice() != hair_choice)
 		return FALSE
 
 	var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)

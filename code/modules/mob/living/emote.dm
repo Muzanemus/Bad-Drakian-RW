@@ -92,6 +92,11 @@
 /datum/emote/living/meditate/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(do_after(user, 1 MINUTES))
+		if(ismyconid(user))
+			var/mob/living/carbon/human/H = user
+			var/obj/item/clothing/head/roguetown/helmet/leather/advanced/mycohelm/cap = H.skin_armor
+			if(istype(cap))
+				cap.mend_cap(H)
 		user.add_stress(/datum/stressevent/meditation)
 		to_chat(user, span_green("My meditations were rewarding."))
 

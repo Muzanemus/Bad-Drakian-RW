@@ -265,7 +265,7 @@
 	var/obj/effect/temp_visual/heal/heal_effect = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	heal_effect.color = "#129160"
 	var/list/wound_count = owner.get_wounds()
-	if(!owner.construct)
+	if(owner.accepts_flesh_healing())
 		if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			owner.set_blood_volume(min(owner.get_blood_volume()+2, BLOOD_VOLUME_NORMAL)) //Reduced blood replenishment compared to cleric miracle.
 		if(wound_count.len > 0)

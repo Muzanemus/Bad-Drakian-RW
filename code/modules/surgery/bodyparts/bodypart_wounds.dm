@@ -71,7 +71,7 @@
 	if(!wound || !owner || (owner.status_flags & GODMODE))
 		return
 	// A wound can arrive as a type path or a live datum. Inspect the prototype without allocating a wound to melt a limb.
-	if(isooze(owner) && is_organic_limb() && (body_part & (ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT)))
+	if((isooze(owner) || ismyconid(owner)) && is_organic_limb() && (body_part & (ARM_LEFT | ARM_RIGHT | LEG_LEFT | LEG_RIGHT)))
 		var/datum/wound/candidate = ispath(wound, /datum/wound) ? GLOB.primordial_wounds[wound] : wound
 		if(is_ooze_wound(candidate) && candidate.severity >= WOUND_SEVERITY_MODERATE && candidate.handle_ooze_wound(src))
 			if(!ispath(wound))
@@ -80,7 +80,7 @@
 			var/limb_name = name
 			var/melted = dismember()
 			if(melted && crit_message)
-				victim.next_attack_msg += " <span class='crit'><b>Critical hit!</b> The [limb_name] melts apart into goop!</span>"
+				victim.next_attack_msg += " <span class='crit'><b>Critical hit!</b> The [limb_name] [ismyconid(victim) ? "crumbles into spores" : "melts apart into goop"]!</span>"
 			return
 	if(ispath(wound, /datum/wound))
 		if(is_repairable_prosthetic() && (ispath(wound, /datum/wound/fracture) || ispath(wound, /datum/wound/dislocation)))

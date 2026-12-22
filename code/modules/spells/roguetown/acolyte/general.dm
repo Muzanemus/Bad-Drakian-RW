@@ -201,7 +201,7 @@
 		if(!affecting)
 			revert_cast()
 			return FALSE
-		if(!affecting.is_organic_limb())
+		if(!affecting.is_organic_limb() || HAS_TRAIT(target, TRAIT_ENTCORE))
 			to_chat(user, span_warning("There is no flesh in this limb to mend!"))
 			revert_cast(user)
 			return FALSE
@@ -218,7 +218,7 @@
 			revert_cast()
 			to_chat(user, span_warning("We were interrupted!"))
 			return FALSE
-		if(QDELETED(affecting) || affecting.owner != target || !affecting.is_organic_limb())
+		if(QDELETED(target) || QDELETED(affecting) || affecting.owner != target || !affecting.is_organic_limb() || HAS_TRAIT(target, TRAIT_ENTCORE))
 			revert_cast(user)
 			return FALSE
 		var/foundwound = FALSE
@@ -286,6 +286,11 @@
 			revert_cast()
 			return FALSE
 
+		if(HAS_TRAIT(target, TRAIT_ENTCORE))
+			to_chat(UH, span_warning("My blood cannot replace their sap."))
+			revert_cast()
+			return FALSE
+
 		if(target.get_blood_volume() >= BLOOD_VOLUME_NORMAL)
 			to_chat(UH, span_warning("Their lyfeblood is at capacity. There is no need."))
 			revert_cast()
@@ -319,7 +324,7 @@
 		var/datum/beam/bloodbeam = user.Beam(target,icon_state="blood",time=(max_loops * 5))
 		for(var/i in 1 to max_loops)
 			if(UH.get_blood_volume() > (BLOOD_VOLUME_SURVIVE / 2))
-				if(do_after(UH, delay))
+				if(do_after(UH, delay) && !QDELETED(target) && !HAS_TRAIT(target, TRAIT_ENTCORE))
 					target.set_blood_volume(min((target.get_blood_volume() + blood_vol_restore), BLOOD_VOLUME_NORMAL))
 					UH.set_blood_volume(max((UH.get_blood_volume() - blood_price), 0))
 					if(target.get_blood_volume() >= BLOOD_VOLUME_NORMAL && !user_informed)
