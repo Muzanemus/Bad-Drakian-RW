@@ -675,7 +675,8 @@
 					curloc = above
 					start_loc = above
 		else
-			if(targloc.z != curloc.z)
+			// Non-Arc weapon shots stay on the launch floor even if a delayed shot's target moves.
+			if(targloc.z != curloc.z && !istype(fired_from, /obj/item/gun))
 				var/dist = get_dist_euclidian(curloc, targloc)
 				diagonal_step = max(1, round(dist / 2))
 				diagonal_target_z = targloc.z

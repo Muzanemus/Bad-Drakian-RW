@@ -87,6 +87,12 @@
 		return
 	if(!user?.used_intent.tranged) //melee attack
 		return
+	if(!user.used_intent.arc_check())
+		var/turf/shooter_turf = get_turf(user)
+		var/turf/target_turf = get_turf(target)
+		if(shooter_turf && target_turf && shooter_turf.z != target_turf.z)
+			to_chat(user, span_warning("I need to arc a shot between floors."))
+			return
 	if(target == user && user.blocks_combat_self_hits())
 		return
 	if(flag) //It's adjacent, is the user, or is on the user's person
