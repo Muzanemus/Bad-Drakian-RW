@@ -170,38 +170,40 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 			else
 				continue
 
-///Gathers up the grid from tile_coordinates and puts the turfs into affected_turfs. Does not draw anything, yet.
+/// Shared by deployment and the NPC's read-only check for friendly fire.
+/datum/special_intent/proc/attack_coordinates(hand)
+	return tile_coordinates
+
+/datum/special_intent/proc/grid_turf(turf/origin, list/offset, facing)
+	if(!origin)
+		return
+	var/delta_x = offset[1]
+	var/delta_y = offset[2]
+	if(respect_dir)
+		switch(facing)
+			if(SOUTH)
+				delta_x = -offset[1]
+				delta_y = -offset[2]
+			if(WEST)
+				delta_x = -offset[2]
+				delta_y = offset[1]
+			if(EAST)
+				delta_x = offset[2]
+				delta_y = -offset[1]
+	var/turf/destination = locate(origin.x + delta_x, origin.y + delta_y, origin.z)
+	if(destination && !destination.density)
+		return destination
+
 /datum/special_intent/proc/_create_grid()
-	var/turf/origin = use_clickloc ? click_loc : (get_step(get_turf(howner), howner.dir))	//Origin is either target or 1 step in the dir of howner.
-	for(var/list/l in tile_coordinates)
-		var/dx = l[1]
-		var/dy = l[2]
-		var/dtimer
-		if(LAZYACCESS(l, CUSTOM_TIMER_INDEX)) //Third index is a custom timer.
-			dtimer = l[CUSTOM_TIMER_INDEX]
-		if(respect_dir)
-			switch(howner.dir)
-				//if(NORTH) Do nothing because the coords are meant to be written from north-facing perspective. All is well.
-				if(SOUTH)
-					dx = -dx
-					dy = -dy
-				if(WEST)
-					var/holder = dx
-					dx = -dy
-					dy = holder
-				if(EAST)
-					var/holder = dx
-					dx = dy
-					dy = -holder
-		var/turf/step = locate((origin.x + dx), (origin.y + dy), origin.z)
-		if(step && isturf(step) && !step.density)	//We try to avoid doing Specials in walls.
-			var/list/timerlist
-			if(dtimer)
-				timerlist = affected_turfs[dtimer]
-				timerlist.Add(step)
-			else	//No custom timer, we just add it to the 0th index. Hopefully no one tries to add a custom timer of 0 SECONDS.
-				timerlist = affected_turfs[0]
-				timerlist.Add(step)
+	var/turf/origin = use_clickloc ? click_loc : get_step(get_turf(howner), howner.dir)
+	for(var/list/offset in tile_coordinates)
+		var/turf/destination = grid_turf(origin, offset, howner.dir)
+		if(destination)
+			var/delay_index = LAZYACCESS(offset, CUSTOM_TIMER_INDEX)
+			if(!delay_index)
+				delay_index = 0
+			var/list/wave = affected_turfs[delay_index]
+			wave.Add(destination)
 
 ///More like manages gridS. Calls process on every made grid with the appropriate timer.
 /datum/special_intent/proc/_manage_grid()
@@ -402,13 +404,13 @@ SPECIALS START HERE
 	var/dam = 20
 	var/t_zone
 
+/datum/special_intent/side_sweep/attack_coordinates(hand)
+	var/side = hand == 1 ? -1 : 1
+	return list(list(0,0), list(side,0), list(side,-1))
+
 /datum/special_intent/side_sweep/process_attack()
-	tile_coordinates = list()
+	tile_coordinates = attack_coordinates(howner.used_hand)
 	t_zone = null
-	if(howner.used_hand == 1)	//We invert it if it's the left arm.
-		tile_coordinates += list(list(0,0), list(-1,0), list(-1,-1))
-	else
-		tile_coordinates += list(list(0,0), list(1,0), list(1,-1))	//Initial() doesn't work with lists so we copy paste the original
 	var/statmod = max(howner.STASTR, howner.STASPD, howner.STAPER)	//It's a versatile weapon, so the scaling is versatile, too
 	if(iparent)
 		var/obj/item/rogueweapon/W = iparent
@@ -708,14 +710,13 @@ SPECIALS START HERE
 /datum/special_intent/axe_swing/_reset()
 	. = ..()
 
+/datum/special_intent/axe_swing/attack_coordinates(hand)
+	return hand == 1 ? AXE_SWING_GRID_MIRROR : AXE_SWING_GRID_DEFAULT
+
 /datum/special_intent/axe_swing/process_attack()
-	tile_coordinates = list()
-	var/obj/item/rogueweapon/W = iparent
-	dam = (W.force_dynamic * (howner.STASTR / 10)) + 50
-	if(howner.used_hand == 1)	//We mirror it if it's the left arm.
-		tile_coordinates += AXE_SWING_GRID_MIRROR
-	else
-		tile_coordinates += AXE_SWING_GRID_DEFAULT //Initial() doesn't work with lists so we copy paste the original
+	tile_coordinates = attack_coordinates(howner.used_hand)
+	var/obj/item/rogueweapon/weapon = iparent
+	dam = (weapon.force_dynamic * (howner.STASTR / 10)) + 50
 	. = ..()
 
 //We play the pre-sfx here because it otherwise it gets played per tile. Sounds funky.

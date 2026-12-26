@@ -161,7 +161,12 @@
 					command_mode = "idle"
 					command_target = null
 					return
-				target = command_target
+				if(mode != NPC_AI_HUNT || target != command_target)
+					if(!npc_can_see(command_target))
+						return
+					if(target != command_target)
+						end_npc_pursuit()
+					retaliate(command_target)
 				. = ..()
 				return
 

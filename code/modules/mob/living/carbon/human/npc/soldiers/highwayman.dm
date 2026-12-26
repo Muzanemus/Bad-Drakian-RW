@@ -9,7 +9,7 @@ GLOBAL_LIST_INIT(highwayman_aggro, world.file2list("strings/rt/highwaymanaggroli
 	dodgetime = 3 SECONDS
 	flee_in_pain = TRUE
 	d_intent = INTENT_PARRY
-	possible_rmb_intents = list()
+	possible_rmb_intents = list(/datum/rmb_intent/feint, /datum/rmb_intent/weak)
 	var/highwayman_outfit = /datum/outfit/job/roguetown/human/species/human/northern/highwayman
 	var/is_silent = FALSE /// Determines whether or not we will scream our funny lines at people.
 

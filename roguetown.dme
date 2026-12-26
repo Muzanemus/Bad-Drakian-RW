@@ -2530,6 +2530,8 @@
 #include "code\modules\mob\living\carbon\human\npc\goblin.dm"
 #include "code\modules\mob\living\carbon\human\npc\lizardmen_dungeon.dm"
 #include "code\modules\mob\living\carbon\human\npc\mad_touched_treasure_hunters.dm"
+#include "code\modules\mob\living\carbon\human\npc\npc_pursuit.dm"
+#include "code\modules\mob\living\carbon\human\npc\npc_tactics.dm"
 #include "code\modules\mob\living\carbon\human\npc\searaider.dm"
 #include "code\modules\mob\living\carbon\human\npc\thief.dm"
 #include "code\modules\mob\living\carbon\human\npc\zizoconstruct.dm"

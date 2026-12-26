@@ -104,6 +104,105 @@
 		return TRUE
 	return FALSE
 
+// Remember the next action on this grip so a new grab starts with a fresh decision.
+/obj/item/grabbing
+	var/tmp/npc_counter_next
+
+/mob/living/carbon/human/proc/npc_handle_grab()
+	if(!can_resist() || surrendering || HAS_TRAIT(src, TRAIT_PARALYSIS))
+		return
+	var/mob/living/grabber = pulledby
+	if(!istype(grabber) || QDELETED(grabber) || grabber.pulling != src || grabber.compliance \
+		|| !isturf(loc) || !isturf(grabber.loc) || !Adjacent(grabber) || !should_target(grabber))
+		execute_resist()
+		return
+
+	npc_alert_allies(grabber)
+	for(var/obj/item/grabbing/grip in grabbedby)
+		if(QDELETED(grip) || grip.grabbee != grabber || grip.grabbed != src)
+			continue
+		// Resist and attacks share next_move. Alternate only while this grip lasts.
+		var/const/poor_escape_chance = 20
+		var/counter = grip.npc_counter_next
+		if(isnull(counter))
+			counter = get_grab_resist_chance(grabber) <= poor_escape_chance
+		else if(!counter && smart_combatant)
+			grip.npc_counter_next = TRUE
+			if(npc_bait_grab(grabber, grip))
+				return
+		if(counter && !has_status_effect(/datum/status_effect/buff/clash) && can_perform_combat_action(grabber))
+			grip.npc_counter_next = FALSE
+			if(npc_counter_grab(grabber, grip))
+				return
+		grip.npc_counter_next = TRUE
+		break
+	execute_resist()
+
+/// On the escape turn after a strike, guess that the opponent is still aiming at the limb they grabbed.
+/mob/living/carbon/human/proc/npc_bait_grab(mob/living/grabber, obj/item/grabbing/grip)
+	if(!ishuman(grabber) || grabber.grab_state < GRAB_AGGRESSIVE || HAS_TRAIT(src, TRAIT_DEADITE))
+		return FALSE
+	var/bait_zone = grip.limb_grabbed?.body_zone
+	if(!bait_zone || bait_zone == BODY_ZONE_CHEST || !(/datum/rmb_intent/aimed in possible_rmb_intents))
+		return FALSE
+	if(has_status_effect(/datum/status_effect/buff/clash) || has_status_effect(/datum/status_effect/debuff/baitcd) || grabber.has_status_effect(/datum/status_effect/debuff/baited))
+		return FALSE
+	if(!can_perform_combat_action(grabber))
+		return FALSE
+	face_atom(grabber)
+	zone_selected = bait_zone
+	return npc_try_rmb_attack(/datum/rmb_intent/aimed, grabber)
+
+/mob/living/carbon/human/proc/npc_counter_grab(mob/living/grabber, obj/item/grabbing/grip)
+	face_atom(grabber)
+	var/obj/item/weapon = get_active_held_item()
+	var/attack_index = npc_counter_intent(active_hand_index, 1, grabber)
+	var/switch_hands = FALSE
+	if(!weapon?.wielded)
+		var/obj/item/other_weapon = get_inactive_held_item()
+		var/other_attack = npc_counter_intent(get_inactive_hand_index(), 1, grabber)
+		var/stronger_weapon = other_weapon && (!weapon || other_weapon.force_dynamic > weapon.force_dynamic)
+		if(other_attack && (!attack_index || stronger_weapon))
+			attack_index = other_attack
+			switch_hands = TRUE
+
+	var/can_push = ishuman(grabber) && loc != grabber.loc && (mobility_flags & MOBILITY_STAND) && !IsKnockdown() && get_step(grabber, get_dir(src, grabber))
+	// A kick breaks a passive grip outright and can knock a vulnerable grabber down.
+	var/prefer_kick = !attack_index || grabber.grab_state < GRAB_AGGRESSIVE || HAS_TRAIT(src, TRAIT_STRONGKICK) \
+		|| grabber.IsOffBalanced() || grabber.stamina >= grabber.max_stamina
+	if(can_push && prefer_kick && npc_try_kick(grabber))
+		return TRUE
+	if(ishuman(grabber) && (istype(src, /mob/living/carbon/human/species/orc/npc) || get_skill_level(/datum/skill/combat/wrestling) >= SKILL_LEVEL_EXPERT))
+		for(var/obj/item/grabbing/counter in held_items)
+			if(counter.grabbed == grabber && istype(counter.limb_grabbed, /obj/item/bodypart/head) && npc_try_use_grab(grabber, counter))
+				return TRUE
+		if(!pulling && prob(35) && npc_try_make_grab(grabber, BODY_ZONE_HEAD))
+			return TRUE
+
+	if(!attack_index || (switch_hands && !swap_hand()))
+		return FALSE
+	used_hand = active_hand_index
+	var/grip_hand = grabber.get_held_index_of_item(grip)
+	if(!(mobility_flags & MOBILITY_STAND) && (grabber.mobility_flags & MOBILITY_STAND))
+		zone_selected = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+	else if(grip_hand)
+		zone_selected = (grip_hand % 2) ? BODY_ZONE_L_ARM : BODY_ZONE_R_ARM
+	else
+		zone_selected = BODY_ZONE_CHEST
+
+	weapon = get_active_held_item()
+	if(weapon)
+		rog_intent_change(attack_index)
+		weapon.melee_attack_chain(src, grabber)
+		return TRUE
+	// A shove can loosen or break a grip once the grabber reaches 30% pain.
+	var/shove_index = base_intents.Find(INTENT_DISARM)
+	if(can_push && shove_index)
+		var/mob/living/carbon/human/human_holder = grabber
+		if(human_holder.get_complex_pain() >= human_holder.get_pain_threshold() * 0.3 && prob(50))
+			return npc_unarmed_attack(grabber, shove_index)
+	return npc_unarmed_attack(grabber, attack_index)
+
 /mob/living/carbon/human/proc/process_ai()
 	if(!npc_ai_active())
 		walk_to(src, 0)
@@ -126,25 +225,33 @@
 	if(npc_should_resist())
 		resisting = TRUE
 		walk_to(src,0)
-		NPC_THINK("Starting to resist!")
-		execute_resist()
+		if(pulledby && !npc_should_resist(ignore_grab = TRUE))
+			npc_handle_grab()
+		else
+			execute_resist()
 		resisting = FALSE
-		return // Resisting passes your turn, you can't attack.
+		return
 	if((mobility_flags & MOBILITY_CANSTAND) && !(mobility_flags & MOBILITY_STAND) && (world.time >= next_stand_attempt))
 		resisting = TRUE
 		npc_stand()
 		resisting = FALSE
 		return // Standing passes your turn, you can't attack.
+	if(mode == NPC_AI_HUNT && (length(myPath) || npc_search_until) && !npc_update_pursuit())
+		if(mode == NPC_AI_HUNT && npc_search_until && length(myPath))
+			steps_moved_this_turn += move_along_path()
+		return
 	// If we're pathfinding somewhere, move along that path
-	if(length(myPath))
+	if(length(myPath) && (mode != NPC_AI_HUNT || !npc_needs_rest()))
 		steps_moved_this_turn += move_along_path()
 		// We could return here if we wanted to make moving use your turn.
 	if(!npc_ai_active() || stat == DEAD) // Movement can outlast the chase.
 		return TRUE
+	if(mode == NPC_AI_HUNT && target && z != target.z && !npc_update_pursuit())
+		return
 	// Special case: Taunt people hiding in trees directly above us.
 	var/turf/my_turf = get_turf(src)
 	var/turf/their_turf = get_turf(target)
-	if(!IsDeadOrIncap() && !length(myPath) && their_turf && my_turf.z < their_turf.z && my_turf.Distance_cardinal_3d(their_turf, src) == 1 && istransparentturf(their_turf))
+	if(mode == NPC_AI_HUNT && !IsDeadOrIncap() && !length(myPath) && their_turf && my_turf.z < their_turf.z && my_turf.Distance_cardinal_3d(their_turf, src) == 1 && istransparentturf(their_turf))
 		// They're directly above us, now are they in a tree?
 		var/obj/structure/flora/newbranch/the_branch = locate() in their_turf
 		var/should_try_taunt = prob(5) // this is a var so that when debugging i can just set it to TRUE
@@ -231,7 +338,7 @@
 
 /// Attempts to jump towards our next pathfinding step if it's far enough, or our target if we don't have a path planned.
 /mob/living/carbon/human/proc/npc_try_jump(force = FALSE)
-	if(!prob(npc_jump_chance))
+	if(npc_search_until || QDELETED(target) || pathfinding_target != target || npc_needs_rest() || !prob(npc_jump_chance) || !npc_can_see(target))
 		return FALSE
 	if(next_move > world.time) // Jumped too recently!
 		return FALSE
@@ -297,7 +404,7 @@
 		QDEL_NULL(mmb_intent) // unset our intent after
 		m_intent = old_m_intent
 		// Landing may have put us to sleep or interrupted the chase.
-		if(. && myPath == jump_path && npc_ai_active() && stat != DEAD && !QDELETED(target))
+		if(. && myPath == jump_path && npc_ai_active() && stat != DEAD && npc_can_see(target))
 			clear_path()
 			start_pathing_to(target) // regenerate path now that we've jumped
 		return
@@ -369,6 +476,11 @@
 		if(!length(myPath))
 			NPC_THINK("MOVEMENT TURN [movement_turn]: Path complete!")
 			return
+		if(mode == NPC_AI_HUNT && pathfinding_target == target)
+			if(!npc_can_see(target) || npc_in_reach(target))
+				clear_path()
+				return
+			npc_last_seen = target.loc
 		// Try jumping prior to validation to avoid losing our path from being too far away.
 		// Basically a catch-up step. Won't run every time.
 		if(npc_try_jump())
@@ -663,95 +775,74 @@
 
 /mob/living/carbon/human/proc/handle_combat()
 	switch(mode)
-		if(NPC_AI_IDLE)		// idle
+		if(NPC_AI_IDLE)
 			if(world.time >= next_seek)
-				NPC_THINK("Seeking for targets...")
 				next_seek = world.time + 3 SECONDS
-				// If we search for targets above, we need to do this twice.
-				// Yes, this is kind of terrible, but it works(?). If it's enabled we do it a second time with is_checking_above = TRUE.
-				for(var/is_checking_above in FALSE to find_targets_above)
-					var/atom/search_location = src
-					if(is_checking_above)
-						var/turf/turf_above = GET_TURF_ABOVE(get_turf(src)) // may be null
-						if(istransparentturf(turf_above))
-							search_location = turf_above
-						else // null or not transparent
-							break // don't check above, we can't see through that turf
-					for(var/mob/living/L in view(7, search_location)) // scan for enemies
-						if(should_target(L))
-							retaliate(L)
-						// don't detect sneaking enemies if you're looking above you
-						if (!is_checking_above && world.time >= next_passive_detect && L.alpha == 0 && L.rogue_sneaking && prob(STAPER / 2))
-							if (!npc_detect_sneak(L, -20)) // attempt a passive detect with 20% increased difficulty
-								next_passive_detect = world.time + STAPER SECONDS
+				npc_seek_enemy()
 
-		if(NPC_AI_HUNT)		// hunting for attacker
-			// basic behavior chain: targeting > fleeing > picking up a weapon > attacking
-			// VALIDATE TARGET
-			if(target)
-				if(!should_target(target))
-					if (target.alpha == 0 && target.rogue_sneaking) // attempt one detect since we were just fighting them and have lost them
-						if (npc_detect_sneak(target))
-							retaliate(target)
-					else
-						back_to_idle()
-						return TRUE
-				m_intent = MOVE_INTENT_WALK
-				validate_path()
-				var/turf/my_turf = get_turf(src)
-				var/turf/target_turf = get_turf(target)
-				// only path if we're more than one tile away
-				if(my_turf.Distance_cardinal_3d(target_turf, src) > 1)
-					if(!length(myPath)) // create a new path to the target
-						start_pathing_to(target)
-			// Pathfinding can yield while the chase ends.
-			if(!npc_ai_active() || stat == DEAD || mode != NPC_AI_HUNT)
+		if(NPC_AI_HUNT)
+			if(!npc_update_pursuit())
 				return TRUE
-			if(QDELETED(target))
-				back_to_idle()
+			if(aggressive && world.time >= next_seek)
+				next_seek = world.time + 3 SECONDS
+				npc_seek_enemy()
+			if(mode != NPC_AI_HUNT || QDELETED(target))
 				return TRUE
-			// Flee before trying to pick up a weapon.
-			if(flee_in_pain && target && (target.stat == CONSCIOUS))
-				var/paine = get_complex_pain()
-				if(paine >= ((STAWIL * 10)*0.9))
-					NPC_THINK("Ouch! Entering flee mode!")
-					mode = NPC_AI_FLEE
-					m_intent = MOVE_INTENT_RUN
-					clear_path()
-					return TRUE
-
-			if(!get_active_held_item() && !HAS_TRAIT(src, TRAIT_CHUNKYFINGERS) && (mobility_flags & MOBILITY_PICKUP))
-				// pickup any nearby weapon
-				for(var/obj/item/I in view(1,src))
-					if(!isturf(I.loc))
-						continue
-					if(blacklistItems[I])
-						continue
-					if(I.force > 7 && equip_item(I))
-						// Picked up an item, end turn.
-						return TRUE
-
-			// if can't reach target for long enough, go idle
+			m_intent = MOVE_INTENT_WALK
+			if(flee_in_pain && !npc_relentless && target.stat == CONSCIOUS && get_complex_pain() >= STAWIL * 9)
+				if(pulling == target)
+					stop_pulling()
+				npc_alert_allies(target)
+				mode = NPC_AI_FLEE
+				m_intent = MOVE_INTENT_RUN
+				clear_path()
+				return TRUE
 			if(frustration >= 15)
 				back_to_idle()
 				return TRUE
-
-			// if we COULD attack, check rection time
-			var/should_frustrate = TRUE
-			if(Adjacent(target) && isturf(target.loc))	// if right next to perp
-				frustration = 0
+			if(npc_needs_rest() && !pulledby)
+				if(pulling == target)
+					stop_pulling()
+				if(pathfinding_target || length(myPath))
+					clear_path()
 				face_atom(target)
-				. = monkey_attack(target)
-				steps_moved_this_turn++ // an attack costs, currently, 1 movement step
-				NPC_THINK("Used [steps_moved_this_turn] moves out of [maxStepsTick]!")
-				if(.) // attack was successful, try to backstep. todo: generalise to post-attack behaviour?
-					npc_try_backstep()
-					return
-			else if(should_frustrate) // not next to perp, and we didn't fail due to reaction time
+				if(Adjacent(target))
+					if(!npc_reposition(target, TRUE) && next_move <= world.time)
+						npc_try_rmb_attack(/datum/rmb_intent/riposte, target)
+				return TRUE
+			if(next_move <= world.time && !has_status_effect(/datum/status_effect/buff/clash) && npc_rearm())
+				return TRUE
+			if(!npc_in_reach(target))
 				frustration++
+				validate_path()
+				if(!length(myPath) && world.time >= npc_next_path)
+					npc_next_path = world.time + 1 SECONDS
+					start_pathing_to(target)
+				return TRUE
+			if(pathfinding_target || length(myPath))
+				clear_path()
+			frustration = 0
+			face_atom(target)
+			var/mob/living/opponent = target
+			var/special_ready = special_attacker && !has_status_effect(/datum/status_effect/debuff/specialcd)
+			if(monkey_attack(opponent))
+				steps_moved_this_turn++
+				// A delayed special can still require adjacency when its damage resolves.
+				if(special_ready && has_status_effect(/datum/status_effect/debuff/specialcd))
+					return TRUE
+				if(!npc_ai_active() || target != opponent || !npc_can_see(opponent) || pulling || pulledby || has_status_effect(/datum/status_effect/buff/clash))
+					return TRUE
+				if(Adjacent(opponent) && npc_counter_intent(active_hand_index, 2))
+					npc_reposition(opponent, TRUE)
+				else if(Adjacent(opponent) && !npc_reposition(opponent) && !npc_relentless && opponent.stamina < opponent.max_stamina * 0.8)
+					npc_try_backstep()
+			return TRUE
 
 		if(NPC_AI_FLEE)
 			var/const/NPC_FLEE_DISTANCE = 8
+			if(!npc_can_see(target) || target.stat != CONSCIOUS)
+				target = null
+				walk(src, 0)
 			if(!target || get_dist(src, target) >= NPC_FLEE_DISTANCE)
 				// try to flee from any enemies who aren't incapacitated
 				for(var/mob/living/bystander in view(src, 7))
@@ -759,14 +850,14 @@
 						var/mob/living/carbon/human/human_bystander = bystander
 						if(human_bystander.IsDeadOrIncap())
 							continue
-					else if(stat != CONSCIOUS)
+					else if(bystander.stat != CONSCIOUS)
 						continue
 					// found an enemy who might be able to hurt us!
 					// if our current candidate is closer, ignore this one
 					if(target && (get_dist(src, target) <= get_dist(src, bystander)))
 						continue
 					// don't flee from a cow or chicken just because you hate them
-					if(should_flee_from(bystander))
+					if(should_flee_from(bystander) && npc_can_see(bystander))
 						target = bystander // We're trying to run from this person now
 			if(!target || get_dist(src, target) >= NPC_FLEE_DISTANCE)
 				NPC_THINK("Done fleeing!")
@@ -785,6 +876,13 @@
 
 /mob/living/carbon/human/proc/end_npc_pursuit()
 	last_aggro_loss = world.time
+	npc_last_seen = null
+	npc_search_until = 0
+	npc_next_path = 0
+	npc_last_attack = null
+	npc_recent_attacker = null
+	npc_repeated_hit = FALSE
+	npc_misses = 0
 	target = null
 	clear_path()
 	frustration = 0
@@ -799,188 +897,217 @@
 	rog_intent_change(1)
 	walk_to(src,0)
 
-// attack using a held weapon otherwise bite the enemy, then if we are angry there is a chance we might calm down a little
-/// Try to attack using an offhand grab.
-/mob/living/carbon/human/proc/npc_try_use_grab(mob/living/victim, obj/item/grabbing/the_grab)
-	// set the intent 'intelligently'
-	if(isitem(the_grab.sublimb_grabbed) && prob(30))
-		rog_intent_change(1) // 30% chance to remove the embedded weapon, 70% to twist it
-	else
-		rog_intent_change(2) // 2 -> choke for neck, twist for limb/embed, smash for precise
-	// now use it
-	if(used_intent.type == /datum/intent/grab/smash) // special, need to smash them into something
-		var/atom/smash_target // structure or turf
-		// first check for a structure to smash someone into
-		for(var/obj/structure/smashy_struct in view(1, src))
-			if(!victim.Adjacent(smashy_struct)) // have to find a structure we're both adjacent to
-				continue
-			if(smashy_struct.blade_dulling != DULLING_CUT) // smashable!
-				smash_target = smashy_struct
-				break
-		if(!smash_target) // now check turfs
-			// if standing you have to slam them into a wall; otherwise slam them into the floor
-			var/victim_standing = victim.mobility_flags & MOBILITY_STAND
-			for(var/turf/smashy_turf in view(1, src))
-				if(victim_standing)
-					if(isopenturf(smashy_turf))
-						continue
-				else
-					if(isclosedturf(smashy_turf))
-						continue
-				if(!victim.Adjacent(smashy_turf))
-					continue
-				smash_target = smashy_turf
-				break
-		if(smash_target) // now actually smash!
-			NPC_THINK("Trying to smash [victim] into [smash_target]!")
-			the_grab.melee_attack_chain(src, smash_target)
+/mob/living/carbon/human/proc/npc_select_intent(intent_type)
+	for(var/index in 1 to length(possible_a_intents))
+		var/datum/intent/choice = possible_a_intents[index]
+		if(choice.type == intent_type)
+			rog_intent_change(index)
 			return TRUE
-		NPC_THINK("Failed to find something to smash [victim] into!")
+	return FALSE
+
+/mob/living/carbon/human/proc/npc_smash_target(mob/living/victim, obj/item/grabbing/grip)
+	if(!(mobility_flags & MOBILITY_STAND) || !grip.limb_grabbed || !iscarbon(victim))
+		return
+	for(var/obj/structure/obstacle in view(1, src))
+		if(obstacle.blade_dulling == DULLING_CUT || (!(obstacle.obj_flags & CAN_BE_HIT) && !grip.obj_flags_ignore))
+			continue
+		if(Adjacent(obstacle) && victim.Adjacent(obstacle))
+			return obstacle
+	for(var/turf/surface in range(1, src))
+		if(!surface.max_integrity || !Adjacent(surface) || !victim.Adjacent(surface))
+			continue
+		if((victim.mobility_flags & MOBILITY_STAND) ? isclosedturf(surface) : isopenturf(surface))
+			return surface
+
+/mob/living/carbon/human/proc/npc_try_use_grab(mob/living/victim, obj/item/grabbing/grip)
+	if(QDELETED(grip) || grip.grabbed != victim || grip.grabbee != src || pulling != victim || !Adjacent(victim))
 		return FALSE
-	// otherwise just use it normally
-	NPC_THINK("Trying to [used_intent.name] a grab on [victim]!")
-	the_grab.melee_attack_chain(src, victim)
+	var/hand = get_held_index_of_item(grip)
+	if(!hand || check_arm_grabbed(hand) || !has_hand_for_held_index(hand, TRUE) || (active_hand_index != hand && !swap_hand(hand)))
+		return FALSE
+	used_hand = hand
+	if(istype(grip.limb_grabbed, /obj/item/bodypart/head) && iscarbon(victim) && (pulledby == victim || istype(src, /mob/living/carbon/human/species/orc/npc)))
+		var/mob/living/carbon/opponent = victim
+		if(get_bodypart(BODY_ZONE_HEAD) && opponent.get_bodypart(BODY_ZONE_HEAD) == grip.limb_grabbed)
+			rog_intent_change(1)
+			grip.melee_attack_chain(src, src)
+			return TRUE
+	if(grip.grab_state < GRAB_AGGRESSIVE)
+		if(!(victim.status_flags & CANPUSH) || HAS_TRAIT(victim, TRAIT_PUSHIMMUNE) || !npc_select_intent(/datum/intent/grab/upgrade))
+			return FALSE
+	else if(isitem(grip.sublimb_grabbed))
+		if(!npc_select_intent(/datum/intent/grab/twistitem))
+			return FALSE
+	else if(grip.sublimb_grabbed == BODY_ZONE_PRECISE_L_HAND || grip.sublimb_grabbed == BODY_ZONE_PRECISE_R_HAND)
+		var/obj/item/held = victim.get_item_for_held_index(grip.sublimb_grabbed == BODY_ZONE_PRECISE_L_HAND ? 1 : 2)
+		if(!held || (held.item_flags & ABSTRACT) || !victim.canUnEquip(held) || !npc_select_intent(/datum/intent/grab/disarm))
+			return FALSE
+	else if((victim.mobility_flags & MOBILITY_STAND) && (mobility_flags & MOBILITY_STAND) && !buckled && npc_select_intent(/datum/intent/grab/shove))
+		zone_selected = BODY_ZONE_CHEST
+	else if(!npc_select_intent(/datum/intent/grab/choke))
+		if(npc_select_intent(/datum/intent/grab/smash))
+			var/atom/surface = npc_smash_target(victim, grip)
+			if(surface)
+				grip.melee_attack_chain(src, surface)
+				return TRUE
+		if(!npc_select_intent(/datum/intent/grab/twist))
+			return FALSE
+	grip.melee_attack_chain(src, victim)
 	return TRUE
 
-/mob/living/carbon/human/proc/npc_try_make_grab(mob/living/victim)
-	NPC_THINK("Trying to grab [victim]!")
-	swap_hand() // switch to offhand
-	if(get_active_held_item())
-		// can't grab with an item in our offhand
-		swap_hand() // swap back
-		return
-	rog_intent_change(3) // grab intent
-	npc_choose_grab_zone(victim)
-	UnarmedAttack(victim, TRUE) // instead of start_pulling(victim)
-	var/stam_penalty = used_intent.releasedrain
-	if(istype(rmb_intent, /datum/rmb_intent/strong) || istype(rmb_intent, /datum/rmb_intent/swift))
-		stam_penalty += 4 // as opposed to 10 for a weapon; these are your hands, it's easier to move them
-	stamina_add(stam_penalty)
-	if(pulling != victim)
-		aftermiss()
-	rog_intent_change(1) // and back to normal intent to avoid getting stuck on grabs
-	swap_hand() // switch back to mainhand
-	return TRUE // end your turn
-
-/// Only use an available intent, and preserve the current stance if dispatch fails.
-/mob/living/carbon/human/proc/npc_try_rmb_attack(intent_type, mob/living/victim)
-	if(!(intent_type in possible_rmb_intents))
+/mob/living/carbon/human/proc/npc_try_make_grab(mob/living/victim, desired_zone)
+	if(pulling || !Adjacent(victim) || !(mobility_flags & MOBILITY_USE) || HAS_TRAIT(victim, TRAIT_GRABIMMUNE))
 		return FALSE
+	if(!(mobility_flags & MOBILITY_STAND) && (victim.mobility_flags & MOBILITY_STAND))
+		return FALSE
+	var/hand = npc_free_hand()
+	if(!hand || (hand != active_hand_index && !swap_hand(hand)) || !npc_select_intent(INTENT_GRAB))
+		return FALSE
+	used_hand = hand
+	if(desired_zone)
+		zone_selected = desired_zone
+	else
+		npc_choose_grab_zone(victim)
+	// The normal unarmed chain handles stamina and may immediately rebuild our intents.
+	var/delay = get_rmb_clickcd(used_intent.clickcd)
+	UnarmedAttack(victim, TRUE)
+	changeNext_move(delay)
+	if(!get_active_held_item())
+		rog_intent_change(1)
+	return TRUE
+
+/mob/living/carbon/human/proc/npc_try_grapple(mob/living/victim)
+	var/obj/item/grabbing/grip = get_active_held_item()
+	if(!istype(grip))
+		grip = get_inactive_held_item()
+	if(istype(grip) && grip.grabbee == src)
+		var/obj/item/other = get_active_held_item() == grip ? get_inactive_held_item() : get_active_held_item()
+		if(grip.grabbed != victim || (other && other.force_wielded > other.force && npc_misses >= 2))
+			stop_pulling()
+			return FALSE
+		if(!other || prob(65))
+			if(npc_try_use_grab(victim, grip))
+				return TRUE
+			stop_pulling()
+		return FALSE
+	var/chance = npc_grab_chance
+	if(!get_active_held_item() && !get_inactive_held_item())
+		chance += 10
+	if(victim.stamina >= victim.max_stamina * 0.8 || victim.IsOffBalanced())
+		chance += 15
+	return prob(chance) && npc_try_make_grab(victim)
+
+/mob/living/carbon/human/proc/npc_try_kick(mob/living/opponent)
+	if(!ishuman(opponent) || loc == opponent.loc || !(mobility_flags & MOBILITY_STAND) || IsKnockdown() || !get_step(opponent, get_dir(src, opponent)))
+		return FALSE
+	if(!(INTENT_KICK in possible_mmb_intents) || !can_kick(opponent, FALSE) || stamina >= max_stamina || check_leg_grabbed(1) || check_leg_grabbed(2))
+		return FALSE
+	zone_selected = BODY_ZONE_CHEST
+	var/datum/intent/kick/kick = new(src)
+	used_intent = kick
+	try_kick(opponent, kick)
+	used_intent = a_intent
+	qdel(kick)
+	return TRUE // Even a defended kick spent the action.
+
+/// A rejected special must leave both the ordinary attack and previous stance available.
+/mob/living/carbon/human/proc/npc_try_rmb_attack(intent_type, mob/living/victim)
+	if(!(intent_type in possible_rmb_intents) || !cmode || next_move > world.time || incapacitated() || HAS_TRAIT(src, TRAIT_DEADITE))
+		return FALSE
+	if(!can_perform_combat_action(victim))
+		return FALSE
+	switch(intent_type)
+		if(/datum/rmb_intent/strong)
+			if(!npc_can_use_special(victim))
+				return FALSE
+		if(/datum/rmb_intent/feint)
+			if(has_status_effect(/datum/status_effect/debuff/feintcd))
+				return FALSE
+		if(/datum/rmb_intent/aimed)
+			if(!ishuman(victim) || zone_selected == BODY_ZONE_CHEST || has_status_effect(/datum/status_effect/debuff/baitcd))
+				return FALSE
 	var/datum/rmb_intent/previous_intent = rmb_intent
 	swap_rmb_intent(intent_type)
-	if(try_special_attack(victim))
-		return TRUE
+	if(rmb_intent?.type == intent_type)
+		if(intent_type == /datum/rmb_intent/riposte)
+			if(try_guard())
+				return TRUE
+		else if(try_special_attack(victim))
+			if(intent_type != /datum/rmb_intent/strong)
+				return TRUE
+			. = TRUE
+	// Strong is only needed for deployment. Avoid an ongoing stamina surcharge.
 	rmb_intent = previous_intent
 	if(hud_used?.rmb_intent)
 		hud_used.rmb_intent.update_icon()
-	return FALSE
 
-/// A proc used in monkey_attack. Selects and performs our preferred attack.
-/// Returns TRUE if our turn has been used.
-/mob/living/carbon/human/proc/do_best_melee_attack(mob/living/victim)
-	// TODO: Better converted-deadite AI than this.
-	// My life for a refactor of this system to use the new AI controllers... maybe.
-	if(mind?.has_antag_datum(/datum/antagonist/zombie))
-		if(do_deadite_attack(victim))
-			return TRUE // turn was used by biting
-	var/obj/item/Weapon = get_active_held_item()
-	var/obj/item/OffWeapon = get_inactive_held_item()
-	// if we're weaponless or our offhand is stronger, switch hands
-	// since grabs have a force of 0 this has the fun effect of putting embed grabs in the offhand too, which is useful later
-	if(OffWeapon && (!Weapon || OffWeapon.force > Weapon.force))
-		NPC_THINK("Switching active hand to [OffWeapon]!")
-		swap_hand()
-	// in case we swapped, reset weapon/offweapon
-	Weapon = get_active_held_item()
-	OffWeapon = get_inactive_held_item()
-
+/mob/living/carbon/human/proc/npc_try_defense(mob/living/victim)
 	var/datum/status_effect/buff/clash/guard = victim.has_status_effect(/datum/status_effect/buff/clash)
-	var/waiting_for_guard_reaction = guard && world.time < guard.npc_reaction_time
-	if(smart_combatant && istype(Weapon, /obj/item/rogueweapon) && guard && !waiting_for_guard_reaction)
-		if(!has_status_effect(/datum/status_effect/debuff/feintcd) && Adjacent(victim))
-			if(npc_try_rmb_attack(/datum/rmb_intent/feint, victim))
+	if(guard && world.time >= guard.npc_reaction_time && npc_try_rmb_attack(/datum/rmb_intent/feint, victim))
+		return TRUE
+	if(victim.stamina >= victim.max_stamina * 0.8 || victim.IsOffBalanced())
+		return FALSE
+	if(npc_repeated_hit && world.time < npc_hit_until && npc_recent_attacker?.resolve() == victim)
+		npc_repeated_hit = FALSE
+		if(prob(50) && npc_hit_zone != BODY_ZONE_CHEST && !victim.has_status_effect(/datum/status_effect/debuff/baited))
+			var/previous_zone = zone_selected
+			zone_selected = npc_hit_zone
+			if(npc_try_rmb_attack(/datum/rmb_intent/aimed, victim))
 				return TRUE
+			zone_selected = previous_zone
+	return prob(npc_guard_chance) && npc_try_rmb_attack(/datum/rmb_intent/riposte, victim)
 
-	// What is the chance we try to grab with our offhand?
-	var/make_grab_chance = Weapon ? 5 : 20 // If unarmed, 20% chance; otherwise 5%
-	var/use_grab_chance = 30 // 30% chance to use a grab if we already have one
-	var/const/upgrade_grab_chance = 20 // make this non-const if anything ever wants to change it
-	if(HAS_TRAIT(victim, TRAIT_CHUNKYFINGERS))
-		make_grab_chance = 30 // we can't use normal weapons, so try to grapple harder because we don't care about having a free hand
-		use_grab_chance = 50
-	// we always try to move our grab into our offhand where possible, so no need to worry about main-hand weapons
-	var/obj/item/grabbing/the_grab = OffWeapon
-	if(istype(the_grab)) // if we already have a grab in our offhand, we might want to use it
-		if(the_grab.grabbed == victim && the_grab.grabbee == src && prob(use_grab_chance))
-			swap_hand() // switch to grab
-			if(the_grab.grab_state < GRAB_AGGRESSIVE && prob(upgrade_grab_chance)) // upgrade!
-				stamina_add(rand(7,15))
-				victim.grippedby(src)
-			else
-				npc_try_use_grab(victim, the_grab) // twist, smash, choke, whatever
-			swap_hand() // switch back to mainhand to avoid fucking up the rest of combat
-			return TRUE // and end turn
-	else if(!OffWeapon && !Weapon?.wielded && prob(make_grab_chance)) // grab with our empty offhand instead of attack
-		if(npc_try_make_grab(victim)) // returns TRUE if we've finished our turn, not if we succeeded at the grab
+/mob/living/carbon/human/proc/do_best_melee_attack(mob/living/victim)
+	var/close = Adjacent(victim)
+	if(close && mind?.has_antag_datum(/datum/antagonist/zombie) && do_deadite_attack(victim))
+		return TRUE
+	var/distance = close ? 1 : 2
+	if(close && smart_combatant && npc_try_defense(victim))
+		return TRUE
+	if(close && !npc_needs_rest() && npc_try_grapple(victim))
+		return TRUE
+
+	var/obj/item/weapon = get_active_held_item()
+	var/attack_index = npc_counter_intent(active_hand_index, distance, victim)
+	if(!weapon?.wielded)
+		var/obj/item/other = get_inactive_held_item()
+		var/other_index = npc_counter_intent(get_inactive_hand_index(), distance, victim)
+		if(other_index && (!attack_index || npc_weapon_score(other) > npc_weapon_score(weapon)) && swap_hand())
+			weapon = get_active_held_item()
+			attack_index = npc_counter_intent(active_hand_index, distance, victim)
+	used_hand = active_hand_index
+	if(close && !pulling && (!attack_index || (npc_counter_intent(active_hand_index, 2) && prob(25))) && npc_try_kick(victim))
+		return TRUE
+	if(!attack_index)
+		return FALSE
+	if(weapon && !weapon.wielded && weapon.force_wielded > weapon.force && !get_inactive_held_item() && !check_arm_grabbed(get_inactive_hand_index()))
+		weapon.attack_self(src)
+		if(next_move > world.time || weapon != get_active_held_item())
 			return TRUE
+		attack_index = npc_counter_intent(active_hand_index, distance, victim)
+		if(!attack_index)
+			return FALSE
+	if(weapon)
+		rog_intent_change(attack_index)
+		if(special_attacker && !npc_needs_rest() && prob(35) && npc_try_rmb_attack(/datum/rmb_intent/strong, victim))
+			return TRUE
+	// Body part damage may precede the next health update.
+	var/brute_before = victim.getBruteLoss()
+	if(weapon)
+		npc_last_attack = used_intent.type
+		weapon.melee_attack_chain(src, victim)
+	else
+		npc_unarmed_attack(victim, attack_index)
+	if(!QDELETED(victim))
+		npc_misses = victim.getBruteLoss() > brute_before ? 0 : npc_misses + 1
+	return TRUE
 
-	// attack with weapon if we have one
-	if(Weapon)
-		if(!Weapon.wielded && Weapon.force_wielded > Weapon.force)
-			// todo: decide to drop the offhand maybe?
-			if(!OffWeapon) // wield it!
-				Weapon.attack_self(src)
-
-		//Lets spice things up.
-		var/did_we_change_intent = FALSE
-		if(istype(Weapon, /obj/item/rogueweapon))
-			var/obj/item/rogueweapon/actual_weapon = Weapon
-			var/weapon_intents = actual_weapon.possible_item_intents
-			var/weapon_special_intents = actual_weapon.special
-			
-			if(length(weapon_intents) > 1 && !has_status_effect(/datum/status_effect/debuff/swapped_intent_npc))
-				did_we_change_intent = TRUE
-				rog_intent_change(rand(1, length(weapon_intents))) 
-				apply_status_effect(/datum/status_effect/debuff/swapped_intent_npc) //45 seconds before we swap to a new weapon intent entirely.
-
-			if(special_attacker && prob(50) && !has_status_effect(/datum/status_effect/debuff/specialcd)) //Only if we use specials...
-				if(weapon_special_intents)
-					if(npc_try_rmb_attack(/datum/rmb_intent/strong, victim))
-						return TRUE
-
-			if(smart_combatant && prob(50)) // Only if we use rmb intents...
-				if(length(possible_rmb_intents))
-					if(!has_status_effect(/datum/status_effect/debuff/feintcd))
-						if(!waiting_for_guard_reaction && !istype(rmb_intent, /datum/rmb_intent/feint) && prob(50))
-							if(npc_try_rmb_attack(/datum/rmb_intent/feint, victim))
-								return TRUE
-					else if(!has_status_effect(/datum/status_effect/debuff/clashcd))
-						if(!istype(rmb_intent, /datum/rmb_intent/riposte) && prob(50))
-							if(npc_try_rmb_attack(/datum/rmb_intent/riposte, victim))
-								return TRUE
-					else if(!has_status_effect(/datum/status_effect/debuff/baitcd)) //May work sometimes; more than likely it wont however.
-						if(!istype(rmb_intent, /datum/rmb_intent/aimed)) //Default to aimed as the final choice to attempt baiting.
-							if(npc_try_rmb_attack(/datum/rmb_intent/aimed, victim))
-								return TRUE
-
-		if(!did_we_change_intent) //Always default regardless.
-			rog_intent_change(1)
-		used_intent = a_intent
-		Weapon.melee_attack_chain(src, victim)
-		// attackby and attack_obj handles cooldowns already
-		return TRUE
-	else //Unarmed
-		rog_intent_change(4) // punch
-		used_intent = a_intent
-		UnarmedAttack(victim, 1)
-		// handle cooldowns since that's not done directly in UnarmedAttack
-		var/adf = used_intent.clickcd
-		if(istype(rmb_intent, /datum/rmb_intent/aimed))
-			adf = round(adf * 1.4)
-		if(istype(rmb_intent, /datum/rmb_intent/swift))
-			adf = round(adf * 0.6)
-		changeNext_move(adf)
-		return TRUE
+/mob/living/carbon/human/proc/npc_unarmed_attack(mob/living/victim, intent_index)
+	rog_intent_change(intent_index)
+	var/delay = get_rmb_clickcd(used_intent.clickcd)
+	UnarmedAttack(victim, TRUE)
+	changeNext_move(delay)
+	return TRUE
 
 /mob/living/carbon/human/proc/npc_choose_grab_zone(mob/living/victim)
 	// My life for a better way to handle deadite AI.
@@ -988,12 +1115,26 @@
 	// if we're standing, or neither of us are, then we can grab mouth
 	var/can_mouthgrab = (mobility_flags & MOBILITY_STAND) || !(victim.mobility_flags & MOBILITY_STAND)
 	var/deadite_mouthgrab_chance = clamp(50 + (STAINT - 10)*5, 25, 100) // int of 5 -> 25%, int of 15 -> 75%, int of 20 -> 100%
+	if(ishuman(victim) && !victim_is_deadite && !HAS_TRAIT(src, TRAIT_DEADITE))
+		var/weapon_hand = npc_weapon_hand(victim)
+		if(weapon_hand && (smart_combatant || prob(55)))
+			zone_selected = weapon_hand
+			return
+		if(istype(src, /mob/living/carbon/human/species/orc/npc))
+			zone_selected = pick(BODY_ZONE_CHEST, BODY_ZONE_HEAD)
+			return
 	if(prob(deadite_mouthgrab_chance) && can_mouthgrab && victim_is_deadite && !istype(victim.get_item_by_slot(SLOT_MOUTH), /obj/item/grabbing/bite)) // 60% chance to go for the mouth to stop biting
 		zone_selected = BODY_ZONE_PRECISE_MOUTH
 	else
 		npc_choose_attack_zone(victim)
 
 /mob/living/carbon/human/proc/npc_choose_attack_zone(mob/living/victim)
+	if(ishuman(victim) && (mobility_flags & MOBILITY_STAND) && !HAS_TRAIT(src, TRAIT_DEADITE) && (smart_combatant || npc_misses >= 2))
+		if(npc_misses >= 2 || attack_on_zone == 1 || attack_on_zone > ATTACKS_UNTIL_SWITCHING_UP)
+			npc_aim_at_opening(victim)
+			attack_on_zone = 1
+		attack_on_zone++
+		return
 	if(attack_on_zone <= ATTACKS_UNTIL_SWITCHING_UP)
 		attack_on_zone++
 		return
@@ -1018,6 +1159,8 @@
 	if(has_status_effect(/datum/status_effect/buff/clash))
 		return FALSE //We're clashing right now! Don't fuck us up! Also give the player a chance to respond with a feint.
 
+	if(!can_perform_combat_action(L) || !(mobility_flags & MOBILITY_USE) || !npc_in_reach(L))
+		return FALSE
 	npc_choose_attack_zone(L)
 	NPC_THINK("Aiming for \the [zone_selected]!")
 	return do_best_melee_attack(L)
@@ -1039,6 +1182,19 @@
 			var/extra_chance = (health <= maxHealth * 0.5) ? 30 : 0 // if we're below half health, we're way more alert
 			if (!npc_detect_sneak(L, extra_chance))
 				return
+		if(!npc_can_see(L))
+			return
+		var/mob/living/carbon/human/species/skeleton/npc/summoned/minion = src
+		if(istype(minion) && minion.command_mode == "attack" && minion.command_target != L)
+			return
+		if(mode == NPC_AI_HUNT && target != L && npc_can_see(target) && should_target(target) && npc_threat(target) > npc_threat(L) + 4)
+			return
+		if(target != L)
+			npc_misses = 0
+			npc_last_attack = null
+			attack_on_zone = 1
+		npc_last_seen = L.loc
+		npc_search_until = 0
 		NPC_THINK("Hunting [L]!")
 		mode = NPC_AI_HUNT
 		// Interrupt ongoing actions on-hit, except for standing up or resisting.
@@ -1161,15 +1317,3 @@
 	. = ..()
 	if(mode != NPC_AI_OFF)
 		update_grid()
-
-//NPC SPECIFIC DEBUFF FOR INTENT HANDLING, DO NOT USE ANYWHERE ELSE.
-/datum/status_effect/debuff/swapped_intent_npc
-	id = "swapped_intent_npc"
-	alert_type = /atom/movable/screen/alert/status_effect/debuff/swapped_intent_npc
-	duration = 10 SECONDS
-	status_type = STATUS_EFFECT_UNIQUE
-
-/atom/movable/screen/alert/status_effect/debuff/swapped_intent_npc
-	name = "Swapped Intent Cooldown (NPC)"
-	desc = "I swapped my weapon intent, I must wait before I can do it again."
-	icon_state = "strikecd"
