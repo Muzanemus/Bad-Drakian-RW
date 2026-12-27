@@ -6749,10 +6749,6 @@
 	},
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/town/grove)
-"cVI" = (
-/obj/effect/landmark/quest_spawner/easy,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/outdoors/rtfield/rockhill/above)
 "cVN" = (
 /obj/structure/barricade/mineshaft,
 /turf/open/floor/rogue/cobblerock,
@@ -318500,7 +318496,7 @@ lfV
 vUG
 fIY
 cSF
-cVI
+cSF
 cSF
 fIY
 xlA
