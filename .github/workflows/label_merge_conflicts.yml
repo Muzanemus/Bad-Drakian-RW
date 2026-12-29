@@ -3,8 +3,15 @@ on:
   push:
     branches:
       - main
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+env:
+  CONFLICT_LABEL_NAME: "has conflicts"
+
 jobs:
   triage:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -13,7 +20,51 @@ jobs:
     steps:
       - uses: mschilde/auto-label-merge-conflicts@master
         with:
-          CONFLICT_LABEL_NAME: "has conflicts"
+          CONFLICT_LABEL_NAME: ${{ env.CONFLICT_LABEL_NAME }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAX_RETRIES: 5
           WAIT_MS: 5000
+
+  check-pr:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: conflict-label-${{ github.event.number }}
+    steps:
+      - name: Update conflict label for this pull request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const number = context.payload.number
+            const label = process.env.CONFLICT_LABEL_NAME
+            const issue = { ...context.repo, issue_number: number }
+            const request = { ...context.repo, pull_number: number }
+            const hasLabel = pull => pull.labels.some(item => item.name === label)
+
+            // GitHub calculates mergeability asynchronously after a push.
+            for (let attempt = 0; attempt < 5; attempt++) {
+              if (attempt > 0) {
+                await new Promise(resolve => setTimeout(resolve, 5000))
+              }
+              const { data: pull } = await github.rest.pulls.get(request)
+              if (pull.state !== 'open') return
+              if (pull.mergeable === null) continue
+
+              const labeled = hasLabel(pull)
+              if (pull.mergeable === false && !labeled) {
+                await github.rest.issues.addLabels({ ...issue, labels: [label] })
+              } else if (pull.mergeable === true && labeled) {
+                try {
+                  await github.rest.issues.removeLabel({ ...issue, name: label })
+                } catch (error) {
+                  // The main branch scan may have removed the label concurrently.
+                  if (error.status !== 404) throw error
+                  const { data: current } = await github.rest.pulls.get(request)
+                  if (hasLabel(current)) throw error
+                }
+              }
+              return
+            }
+            core.setFailed(`Mergeability of PR #${number} is still unknown after 5 attempts.`)
