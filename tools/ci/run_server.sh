@@ -3,6 +3,15 @@ set -euo pipefail
 
 MAP=$1
 
+test_params="log-directory=ci"
+if (( $# > 1 )); then
+    if [[ ! "$2" =~ ^/datum/unit_test(/[a-zA-Z0-9_]+)+$ ]]; then
+        echo 'Expected an exact /datum/unit_test/... path as the second argument.' >&2
+        exit 2
+    fi
+    test_params+="&unit-test=$2"
+fi
+
 echo Testing $MAP
 
 tools/deploy.sh ci_test
@@ -18,7 +27,7 @@ cp config/maps.txt ci_test/config/maps.txt
 cp _maps/$MAP.json ci_test/data/next_map.json
 
 cd ci_test
-DreamDaemon roguetown.dmb -close -trusted -verbose -params "log-directory=ci"
+DreamDaemon roguetown.dmb -close -trusted -verbose -params "$test_params"
 
 cd ..
 

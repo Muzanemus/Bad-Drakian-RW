@@ -117,6 +117,7 @@
 	var/turf/center = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
 	weaver.set_species(/datum/species/arachnid)
+	weaver.physiology.do_after_speed = 0.2
 	var/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/spell = locate() in weaver.mob_spell_list
 	TEST_ASSERT(spell && (spell.action in weaver.actions), "Arachnids need their own cocoon button.")
 	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "The ability must start with three charges.")
@@ -275,6 +276,7 @@
 	var/turf/center = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/consistent/patient = allocate(/mob/living/carbon/human/consistent, center)
 	var/mob/living/carbon/human/consistent/rescuer = allocate(/mob/living/carbon/human/consistent, center)
+	rescuer.physiology.do_after_speed = 0.1
 	var/obj/item/tool = allocate(/obj/item, center)
 	rescuer.used_intent = allocate(/datum/intent/snip)
 	var/obj/structure/spider/rescue_cocoon/cocoon = allocate(/obj/structure/spider/rescue_cocoon, center)
@@ -294,7 +296,7 @@
 	TEST_ASSERT(!rescuer.doing, "Snipping must release its timed-action lock.")
 
 /datum/unit_test/arachnid_cocoon_cast_lifecycle
-	var/recovery_delay = 20 SECONDS
+	var/recovery_delay = 9 SECONDS
 	var/datum/mind/test_mind
 
 /datum/unit_test/arachnid_cocoon_cast_lifecycle/Destroy()
@@ -313,6 +315,9 @@
 	var/mob/living/carbon/human/consistent/patient = allocate(/mob/living/carbon/human/consistent, get_step(center, EAST))
 	var/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/spell = locate() in weaver.mob_spell_list
 	TEST_ASSERT_EQUAL(spell.charge_delay, 5 MINUTES, "Live recharge must take five minutes.")
+	TEST_ASSERT_EQUAL(spell.weave_time, 5 SECONDS, "Live weaving must take five seconds.")
+	// Separate the deadlines by more than the two-second recovery tolerance below.
+	spell.weave_time = 3 SECONDS
 	spell.charge_delay = recovery_delay
 	TEST_ASSERT(spell.cast_check(FALSE, weaver), "Framework must permit a fresh cast.")
 	weaver.doing = TRUE
@@ -361,6 +366,7 @@
 	var/turf/center = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
 	weaver.set_species(/datum/species/arachnid)
+	weaver.physiology.do_after_speed = 0.1
 	weaver.mind_initialize()
 	test_mind = weaver.mind
 	weaver.notransform = TRUE

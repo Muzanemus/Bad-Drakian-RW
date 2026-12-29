@@ -126,8 +126,14 @@ export const DmTarget = new Juke.Target({
   },
 });
 
+export const UnitTestParameter = new Juke.Parameter({
+  type: "string",
+  name: "unit-test",
+});
+
 export const DmTestTarget = new Juke.Target({
   parameters: [
+    UnitTestParameter,
     DefineParameter,
     DmVersionParameter,
     WarningParameter,
@@ -137,6 +143,11 @@ export const DmTestTarget = new Juke.Target({
     get(DefineParameter).includes("ALL_MAPS") && DmMapsIncludeTarget,
   ],
   executes: async ({ get }) => {
+    const unitTest = get(UnitTestParameter);
+    if (process.argv.includes("--unit-test") || process.argv.includes("--unit-test=")) {
+      Juke.logger.error("Use --unit-test=/datum/unit_test/... to select a test.");
+      throw new Juke.ExitCode(1);
+    }
     fs.copyFileSync(`${DME_NAME}.dme`, `${DME_NAME}.test.dme`);
     await DreamMaker(`${DME_NAME}.test.dme`, {
       defines: ["CBT", "CIBUILDING", ...get(DefineParameter)],
@@ -149,13 +160,17 @@ export const DmTestTarget = new Juke.Target({
       dmbFile: `${DME_NAME}.test.dmb`,
       namedDmVersion: get(DmVersionParameter),
     };
+    const params =
+      unitTest === null
+        ? "log-directory=ci"
+        : "log-directory=ci&unit-test=" + encodeURIComponent(unitTest);
     await DreamDaemon(
       options,
       "-close",
       "-trusted",
       "-verbose",
       "-params",
-      "log-directory=ci",
+      params,
     );
     Juke.rm("*.test.*");
     try {

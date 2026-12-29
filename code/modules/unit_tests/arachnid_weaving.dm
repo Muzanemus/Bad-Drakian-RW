@@ -33,6 +33,7 @@
 	var/turf/center = get_step(get_step(run_loc_floor_bottom_left, NORTH), EAST)
 	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
 	weaver.set_species(/datum/species/arachnid)
+	weaver.physiology.do_after_speed = 0.1
 	var/obj/effect/proc_holder/spell/self/spin_web/spell = locate() in weaver.mob_spell_list
 	var/start_stamina = weaver.stamina
 	weaver.doing = TRUE
@@ -58,6 +59,7 @@
 	var/turf/center = get_step(get_step(run_loc_floor_bottom_left, NORTH), EAST)
 	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
 	weaver.set_species(/datum/species/arachnid)
+	weaver.physiology.do_after_speed = 0.1
 	ADD_TRAIT(weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
 	var/obj/effect/proc_holder/spell/self/spin_web/web_spell = locate() in weaver.mob_spell_list
 	TEST_ASSERT_EQUAL(web_spell.type, /obj/effect/proc_holder/spell/self/spin_web, "The ordinary web choice must be available.")
@@ -106,6 +108,7 @@
 	var/turf/center = get_step(get_step(run_loc_floor_bottom_left, NORTH), EAST)
 	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
 	weaver.set_species(/datum/species/arachnid)
+	weaver.physiology.do_after_speed = 0.2
 	ADD_TRAIT(weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
 	web_spell = locate() in weaver.mob_spell_list
 	RegisterSignal(weaver, COMSIG_DO_AFTER_BEGAN, PROC_REF(on_pass_started))

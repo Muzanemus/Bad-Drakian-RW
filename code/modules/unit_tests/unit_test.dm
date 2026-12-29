@@ -83,10 +83,19 @@ GLOBAL_VAR(test_log)
 	CHECK_TICK
 
 	var/list/tests_to_run = sortTim(subtypesof(/datum/unit_test), /proc/cmp_unit_test_priority)
-	for(var/I in tests_to_run)
-		if(ispath(I, /datum/unit_test/focus_only))
+	var/focus_path = world.params["unit-test"]
+	if(!isnull(focus_path))
+		var/focused_test = text2path(focus_path)
+		if(!(focused_test in tests_to_run) || focused_test == /datum/unit_test/focus_only)
+			log_test("Unknown unit test: [focus_path]")
+			GLOB.failed_any_test = TRUE
+			SSticker.force_ending = TRUE
+			return
+		tests_to_run = list(focused_test)
+	for(var/test_path in tests_to_run)
+		if(isnull(focus_path) && ispath(test_path, /datum/unit_test/focus_only))
 			continue
-		var/datum/unit_test/test = new I
+		var/datum/unit_test/test = new test_path
 
 		GLOB.current_test = test
 		var/duration = REALTIMEOFDAY
@@ -97,7 +106,7 @@ GLOBAL_VAR(test_log)
 		GLOB.current_test = null
 		GLOB.failed_any_test |= !test.succeeded
 
-		var/list/log_entry = list("[test.succeeded ? "PASS" : "FAIL"]: [I] [duration / 10]s")
+		var/list/log_entry = list("[test.succeeded ? "PASS" : "FAIL"]: [test_path] [duration / 10]s")
 		var/list/fail_reasons = test.fail_reasons
 
 		qdel(test)
