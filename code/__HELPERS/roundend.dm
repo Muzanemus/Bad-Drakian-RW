@@ -139,6 +139,9 @@
 		if(isliving(C.mob) && C.ckey)
 			key_list += C.ckey
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
+		var/collar_message = H.get_collar_roundend_message()
+		if(collar_message)
+			to_chat(H.client, collar_message)
 		if(H.stat != DEAD)
 			if(H.get_triumphs() < 0)
 				H.adjust_triumphs(1)
@@ -568,6 +571,9 @@
 	set waitfor = 0
 	to_chat(C,"<a href='?src=[C];playerlistrogue=1'>* SHOW PLAYER LIST *</a>")
 	to_chat(C,"<a href='byond://?src=[C];viewstats=1'>* View Statistics *</a>")
+	var/collar_report = C.player_details?.build_collar_roundend_report()
+	if(collar_report)
+		to_chat(C, span_notice(collar_report))
 	C.show_round_stats(pick_assoc(GLOB.featured_stats))
 	C.commendsomeone(forced = TRUE)
 

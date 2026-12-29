@@ -56,6 +56,8 @@
 		return FALSE
 	var/added = max(1, get_tally_increment_for_source(source))
 	received_cum_count += added
+	var/datum/component/collar_master/controller = collar_master?.GetComponent(/datum/component/collar_master)
+	controller?.record_pet_tally(wearer, added)
 	var/tally_msg = added == 1 ? "A metal scraping sound is briefly heard, a tally mark suddenly appears on [wearer]'s collar." : "A metal scraping sound is briefly heard, [added] tally marks suddenly appear on [wearer]'s collar."
 	for(var/mob/M in viewers(1, wearer))
 		to_chat(M, span_notice(tally_msg))
@@ -291,6 +293,13 @@
 /mob/living/carbon/human
 	/// The bound collar belongs to this body but cannot be worn in its neck slot.
 	var/obj/item/clothing/neck/roguetown/cursed_collar/suspended_cursed_collar
+
+/mob/living/carbon/human/proc/get_collar_roundend_message()
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = wear_neck
+	if(!istype(collar) || QDELETED(collar) || collar.loc != src)
+		return null
+	var/marks = collar.received_cum_count
+	return span_notice("As the tale ends, your collar bears <b>[marks] tally mark[marks == 1 ? "" : "s"]</b>.")
 
 /mob/living/carbon/human/proc/get_bound_cursed_collar()
 	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = suspended_cursed_collar || wear_neck

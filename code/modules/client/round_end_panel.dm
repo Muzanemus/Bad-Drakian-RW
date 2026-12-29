@@ -33,6 +33,11 @@
 	data += "<div style='margin: 35px;'>"
 
 
+	if(SSticker.current_state == GAME_STATE_FINISHED)
+		var/collar_report = player_details?.build_collar_roundend_report()
+		if(collar_report)
+			data += "<div style='text-align: center; margin-bottom: 20px;'>[collar_report]</div>"
+
 	// Featured stat setup
 	var/current_featured = featured_stat
 	if(!current_featured || !(current_featured in GLOB.featured_stats))

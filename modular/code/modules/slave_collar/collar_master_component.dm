@@ -48,6 +48,41 @@
 
 GLOBAL_LIST_EMPTY(collar_masters)
 
+/// Keep each player's round totals even after Release All deletes the master component.
+/datum/player_details/var/list/collar_round_tallies
+
+/// Count only marks earned under this master. A reused item keeps its previous marks.
+/datum/component/collar_master/proc/record_pet_tally(mob/living/carbon/human/pet, added = 0)
+	if(!(pet in my_pets) || !mindparent.key || SSticker.current_state == GAME_STATE_FINISHED)
+		return
+	var/datum/player_details/details = GLOB.player_details[ckey(mindparent.key)]
+	if(!details)
+		return
+
+	// Follow body transfers without retaining released pets or merging namesakes.
+	var/datum/weakref/pet_ref = WEAKREF(pet.mind || pet)
+	if(!pet_ref)
+		return
+	LAZYINITLIST(details.collar_round_tallies)
+	var/list/tally = details.collar_round_tallies[pet_ref]
+	if(!tally)
+		tally = list("name" = pet.real_name, "count" = 0)
+		details.collar_round_tallies[pet_ref] = tally
+	tally["count"] += added
+
+/datum/player_details/proc/build_collar_roundend_report()
+	if(!length(collar_round_tallies))
+		return null
+
+	var/list/lines = list("<b>Pet Collar Statistics</b>", "Loads received while bound to you this round")
+	var/total = 0
+	for(var/pet_ref in collar_round_tallies)
+		var/list/tally = collar_round_tallies[pet_ref]
+		lines += "[html_encode(tally["name"])]: [tally["count"]]"
+		total += tally["count"]
+	lines += "<b>Total: [total]</b>"
+	return lines.Join("<br>")
+
 /datum/status_effect/surrender/collar
 	id = "collar_surrender"
 	duration = COLLAR_SURRENDER_TIME
@@ -213,6 +248,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	// Commit pet registration only after control source is validated.
 	my_pets += pet
 	registered_pets += pet
+	record_pet_tally(pet)
 
 	// Register all signals including attack signals
 	RegisterSignal(pet, COMSIG_MOB_SAY, PROC_REF(on_pet_say))
