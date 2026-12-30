@@ -229,6 +229,10 @@
 	. = ..()
 	move_update_air(T)
 
+/// Stalk avoids smashing unlocked doors in any movement mode. Locked doors also require Sneak.
+/obj/structure/mineral_door/proc/is_quiet_stalk_bump(mob/user)
+	return (!locked || user.m_intent == MOVE_INTENT_SNEAK) && user.is_gnoll_stalking()
+
 /obj/structure/mineral_door/Bumped(atom/movable/AM)
 	..()
 	if(door_opened)
@@ -238,8 +242,8 @@
 	last_bump = world.time
 	if(ismob(AM))
 		var/mob/user = AM
-		var/stalking = user.is_gnoll_stalking()
-		if(HAS_TRAIT(user, TRAIT_BASHDOORS) && !stalking)
+		var/quiet_bump = is_quiet_stalk_bump(user)
+		if(HAS_TRAIT(user, TRAIT_BASHDOORS) && !quiet_bump)
 			// Throwing your weight through a door is not a subtle act, so it should break invisibility
 			user.break_invisibility()
 			if(locked)
@@ -253,7 +257,7 @@
 				user.visible_message(span_warning("[user] smashes through [src]!"))
 			return
 		if(locked)
-			if(stalking)
+			if(quiet_bump)
 				to_chat(user, span_warning("This door is locked."))
 				return
 			if(istype(user.get_active_held_item(), /obj/item/roguekey) || istype(user.get_active_held_item(), /obj/item/storage/keyring))
@@ -388,7 +392,7 @@
 	if(caller && HAS_TRAIT(caller, TRAIT_BASHDOORS))
 		if(ismob(caller))
 			var/mob/user = caller
-			if(user.is_gnoll_stalking())
+			if(is_quiet_stalk_bump(user))
 				return !locked && ishuman(user)
 		return TRUE // bash into it!
 	// it's openable
