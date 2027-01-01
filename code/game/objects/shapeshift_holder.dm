@@ -30,6 +30,12 @@
 	if(slink)
 		slink.source = src
 
+/// A permanent departure deletes both bodies. Neither destruction should trigger a return or death.
+/obj/shapeshift_holder/proc/discard_for_far_travel()
+	restoring = TRUE
+	QDEL_NULL(slink)
+	qdel(src)
+
 /obj/shapeshift_holder/Destroy()
 	if(!restoring)
 		restore()

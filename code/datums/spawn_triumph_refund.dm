@@ -46,10 +46,11 @@
 	update_spawn_refund_indicator()
 
 /// Return the refund currently available to this character, not the value of their saved preferences.
-/datum/mind/proc/get_spawn_triumph_refund(mob/living/carbon/human/character)
+/// A projection can preview its owner's refund. Payment always rechecks the controlled character itself.
+/datum/mind/proc/get_spawn_triumph_refund(mob/living/character, mob/living/controller = character)
 	if(!spawn_refund_started || spawn_refund_forfeited || !spawn_triumphs_paid || !COOLDOWN_TIMELEFT(src, spawn_refund_window))
 		return 0
-	if(QDELETED(character) || current != character || character.stat == DEAD || character.ckey != spawn_triumph_payer || ckey(key) != spawn_triumph_payer)
+	if(QDELETED(character) || current != character || character.stat == DEAD || controller?.ckey != spawn_triumph_payer || ckey(key) != spawn_triumph_payer)
 		return 0
 	if(spawn_triumph_season != GLOB.triumph_wipe_season)
 		return 0
@@ -65,7 +66,7 @@
 	update_spawn_refund_indicator()
 
 /// Called only after voluntary self-departure succeeds, before the player is moved to the lobby.
-/datum/mind/proc/refund_spawn_triumphs(mob/living/carbon/human/character)
+/datum/mind/proc/refund_spawn_triumphs(mob/living/character)
 	var/amount = get_spawn_triumph_refund(character)
 	if(!amount)
 		return 0

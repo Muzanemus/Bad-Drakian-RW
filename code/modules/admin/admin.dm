@@ -1476,7 +1476,7 @@ GLOBAL_VAR_INIT(extend_round_timestamp, 0)
 	message_admins("[key_name(usr)] extended the round by 30 minutes.")
 	GLOB.extend_round_timestamp = world.time
 
-/mob/living/carbon/human/proc/far_travel_cleanup(datum/mind/departing_mind, departing_ckey)
+/mob/living/proc/far_travel_cleanup(datum/mind/departing_mind, departing_ckey)
 	if(departing_mind && departing_ckey)
 		if(departing_mind.assigned_role == "Mercenary")
 			var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
