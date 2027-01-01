@@ -447,18 +447,18 @@
 
 /mob/living/proc/cure_blind(source)
 	REMOVE_TRAIT(src, TRAIT_BLIND, source)
-	if(!HAS_TRAIT(src, TRAIT_BLIND))
+	if(!HAS_TRAIT(src, TRAIT_BLIND) || HAS_TRAIT(src, TRAIT_BLIND_SENSES))
 		update_blindness()
 	if(source == "eyelids")
 		refresh_blind_typing_indicators()
 		SEND_SIGNAL(src, COMSIG_LIVING_EYELIDS_UPDATED, eyesclosed)
 
 /mob/living/proc/become_blind(source)
-	if(!HAS_TRAIT(src, TRAIT_BLIND)) // not blind already, add trait then overlay
-		ADD_TRAIT(src, TRAIT_BLIND, source)
+	// Blind senses can be blocked or restored while another source of blindness remains.
+	var/refresh_overlay = !HAS_TRAIT(src, TRAIT_BLIND) || HAS_TRAIT(src, TRAIT_BLIND_SENSES)
+	ADD_TRAIT(src, TRAIT_BLIND, source)
+	if(refresh_overlay)
 		update_blindness()
-	else
-		ADD_TRAIT(src, TRAIT_BLIND, source)
 	if(source == "eyelids")
 		refresh_blind_typing_indicators()
 		SEND_SIGNAL(src, COMSIG_LIVING_EYELIDS_UPDATED, eyesclosed)

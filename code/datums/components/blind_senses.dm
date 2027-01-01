@@ -121,7 +121,7 @@
 	RegisterSignal(owner, COMSIG_MOB_SENSE_ECHOES, PROC_REF(on_sense_echoes))
 	ADD_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
 	ADD_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
-	// A blindfold or hurt eyes would otherwise black out the screen we replace.
+	// Recheck any existing blackout before showing the circle.
 	owner.update_blindness()
 	owner.update_sight()
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
@@ -159,6 +159,18 @@
 	STOP_PROCESSING(SSprocessing, src)
 	clear_all_echoes()
 	return ..()
+
+/// Missing eyes also cause EYES_COVERED, so check the worn blindfold itself.
+/datum/component/blind_senses/proc/vision_blocked()
+	var/mob/living/carbon/owner = parent
+	if(owner.eyesclosed)
+		return TRUE
+	if(!iscarbon(owner))
+		return FALSE
+	if(istype(owner.wear_mask, /obj/item/clothing/mask/rogue/blindfold) && owner.wear_mask.tint >= TINT_BLIND)
+		return TRUE
+	// The stash blindfold is glasses with a head slot flag.
+	return istype(owner.glasses, /obj/item/clothing/glasses/blindfold) || istype(owner.head, /obj/item/clothing/glasses/blindfold)
 
 /// Staff taps share images across listeners. Only remove this listener's copy.
 /datum/component/blind_senses/proc/clear_all_echoes()
@@ -230,7 +242,7 @@
 /datum/component/blind_senses/proc/can_see_turf(turf/target_turf)
 	var/mob/living/owner = parent
 	var/turf/owner_turf = get_turf(owner)
-	if(!target_turf || !owner_turf || target_turf.z != owner_turf.z)
+	if(owner.screens["blind"] || !target_turf || !owner_turf || target_turf.z != owner_turf.z)
 		return FALSE
 	var/x_offset = target_turf.x - owner_turf.x
 	var/y_offset = target_turf.y - owner_turf.y
@@ -534,7 +546,7 @@
  */
 /datum/component/blind_senses/proc/sense_noise(atom/noise_source, turf/noise_turf, loudness)
 	var/mob/living/owner = parent
-	if(loudness < BLIND_SENSES_QUIET_THRESHOLD || owner.stat != CONSCIOUS || !owner.client || !owner.can_hear())
+	if(loudness < BLIND_SENSES_QUIET_THRESHOLD || owner.stat != CONSCIOUS || !owner.client || owner.screens["blind"] || !owner.can_hear())
 		return
 	if(length(active_echoes) >= BLIND_SENSES_MAX_ECHOES)
 		return
@@ -598,7 +610,7 @@
 /// Shows echo outlines to our client for a moment, if we are awake to notice them.
 /datum/component/blind_senses/proc/show_echoes(list/echoes)
 	var/mob/living/owner = parent
-	if(!owner.client || owner.stat != CONSCIOUS || !length(echoes))
+	if(!owner.client || owner.stat != CONSCIOUS || owner.screens["blind"] || !length(echoes))
 		return
 	if(length(active_echoes) >= BLIND_SENSES_MAX_ECHOES)
 		return
